@@ -1,0 +1,465 @@
+
+/* =========================================
+   1. VARIABLES DE COLOR Y TEMAS
+   ========================================= */
+
+/* Modo claro: tema predeterminado */
+:root {
+    color-scheme: light;
+
+    --color-background: #FAF6F0;
+    --color-surface: #FFFFFF;
+    --color-surface-secondary: #F1E9DF;
+
+    --color-primary: #3F1B52;
+    --color-primary-hover: #54266D;
+
+    --color-accent: #FF8800;
+    --color-accent-hover: #E97800;
+    --color-accent-text: #B94F00;
+
+    --color-text: #1E1611;
+    --color-text-secondary: #8B5E3C;
+
+    --color-border: #DCCBBC;
+
+    --color-navigation-text: #F4F0EC;
+
+    --shadow-card: 0 8px 28px rgba(63, 27, 82, 0.08);
+
+    --radius-small: 8px;
+    --radius-medium: 14px;
+    --radius-large: 22px;
+
+    --container-width: 1120px;
+
+    --transition: 0.25s ease;
+}
+
+/* Modo oscuro */
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --color-background: #1E1611;
+    --color-surface: #302019;
+    --color-surface-secondary: #3A281F;
+
+    --color-primary: #7B2CBF;
+    --color-primary-hover: #9146D2;
+
+    --color-accent: #FF6B00;
+    --color-accent-hover: #FF8126;
+    --color-accent-text: #FF8A38;
+
+    --color-text: #F4F0EC;
+    --color-text-secondary: #C1A18A;
+
+    --color-border: #594034;
+
+    --color-navigation-text: #F4F0EC;
+
+    --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.2);
+}
+
+
+/* =========================================
+   2. REINICIO Y CONFIGURACIÓN GENERAL
+   ========================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 100px;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+
+    background-color: var(--color-background);
+    color: var(--color-text);
+
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.6;
+
+    transition:
+        background-color var(--transition),
+        color var(--transition);
+}
+
+main {
+    flex: 1;
+}
+
+a {
+    color: var(--color-accent-text);
+    text-decoration: none;
+    transition: color var(--transition);
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+button {
+    font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 4px;
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+ul {
+    list-style: none;
+}
+
+.container {
+    width: min(90%, var(--container-width));
+    margin-inline: auto;
+}
+
+.section {
+    padding: 80px 0;
+}
+
+.section-heading {
+    max-width: 650px;
+    margin-bottom: 40px;
+}
+
+.section-heading h2 {
+    color: var(--color-primary);
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    margin-bottom: 12px;
+}
+
+.section-heading p {
+    color: var(--color-text-secondary);
+}
+
+
+/* =========================================
+   3. CABECERA Y NAVEGACIÓN
+   ========================================= */
+
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+
+    background-color: var(--color-primary);
+    color: var(--color-navigation-text);
+
+    box-shadow: 0 3px 14px rgba(0, 0, 0, 0.12);
+}
+
+.nav-container {
+    width: min(92%, var(--container-width));
+    min-height: 76px;
+    margin-inline: auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.brand {
+    color: var(--color-navigation-text);
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.brand:hover {
+    color: var(--color-accent);
+    text-decoration: none;
+}
+
+.nav-content {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.nav-links a {
+    color: var(--color-navigation-text);
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+    color: var(--color-accent);
+    text-decoration: none;
+}
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.theme-toggle,
+.menu-toggle {
+    border: 1px solid rgba(244, 240, 236, 0.35);
+    border-radius: var(--radius-small);
+
+    background: transparent;
+    color: var(--color-navigation-text);
+
+    cursor: pointer;
+    padding: 9px 12px;
+
+    transition: background-color var(--transition);
+}
+
+.theme-toggle:hover,
+.menu-toggle:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.menu-toggle {
+    display: none;
+}
+
+
+/* =========================================
+   4. BOTONES
+   ========================================= */
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 12px 22px;
+    border: 2px solid transparent;
+    border-radius: var(--radius-small);
+
+    background-color: var(--color-accent);
+    color: var(--color-primary);
+
+    font-weight: 700;
+    cursor: pointer;
+
+    transition:
+        background-color var(--transition),
+        transform var(--transition);
+}
+
+.button:hover {
+    background-color: var(--color-accent-hover);
+    color: var(--color-primary);
+    text-decoration: none;
+    transform: translateY(-2px);
+}
+
+.button-secondary {
+    background-color: transparent;
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+.button-secondary:hover {
+    background-color: var(--color-primary);
+    color: #F4F0EC;
+}
+
+:root[data-theme="dark"] .button-secondary {
+    color: var(--color-text);
+    border-color: var(--color-primary);
+}
+
+:root[data-theme="dark"] .button-secondary:hover {
+    background-color: var(--color-primary);
+    color: #F4F0EC;
+}
+
+
+/* =========================================
+   5. PÁGINA DE INICIO
+   ========================================= */
+
+.hero {
+    padding: 110px 0 100px;
+}
+
+.hero-content {
+    max-width: 780px;
+}
+
+.hero-label {
+    display: inline-block;
+    margin-bottom: 20px;
+
+    color: var(--color-accent-text);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+:root[data-theme="dark"] .hero-label {
+    color: var(--color-accent);
+}
+
+.hero h1 {
+    max-width: 750px;
+    margin-bottom: 24px;
+
+    color: var(--color-primary);
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    line-height: 1.12;
+    letter-spacing: -2px;
+}
+
+:root[data-theme="dark"] .hero h1 {
+    color: var(--color-text);
+}
+
+.hero-description {
+    max-width: 650px;
+    margin-bottom: 32px;
+
+    color: var(--color-text-secondary);
+    font-size: 1.15rem;
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+
+/* =========================================
+   6. TARJETAS Y SECCIONES DESTACADAS
+   ========================================= */
+
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.info-card {
+    padding: 28px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-medium);
+
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+
+    transition:
+        transform var(--transition),
+        border-color var(--transition);
+}
+
+.info-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--color-primary);
+}
+
+.info-card h3 {
+    margin-bottom: 12px;
+    color: var(--color-primary);
+    font-size: 1.3rem;
+}
+
+.info-card p {
+    margin-bottom: 18px;
+    color: var(--color-text-secondary);
+}
+
+.card-link {
+    color: var(--color-accent-text);
+    font-weight: 700;
+}
+
+:root[data-theme="dark"] .card-link {
+    color: var(--color-accent);
+}
+
+
+/* =========================================
+   7. PIE DE PÁGINA
+   ========================================= */
+
+.site-footer {
+    padding: 28px 0;
+    border-top: 1px solid var(--color-border);
+
+    background-color: var(--color-surface);
+}
+
+.footer-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.footer-content p {
+    color: var(--color-text-secondary);
+    font-size: 0.9rem;
+}
+
+.footer-links {
+    display: flex;
+    gap: 20px;
+}
+
+.footer-links a {
+    color: var(--color-text-secondary);
+    font-size: 0.9rem;
+}
+
+.footer-links a:hover {
+    color: var(--color-accent-text);
+}
+
+
+/* =========================================
+   8. ELEMENTOS AUXILIARES
+   ========================================= */
+
+.eyebrow {
+    color: var(--color-accent-text);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+:root[data-theme="dark"] .eyebrow {
+    color: var(--color-accent);
+}
+
+.text-muted {
+    color: var(--color-text-secondary);
+}
+
+.hidden {
+    display: none !important;
+}

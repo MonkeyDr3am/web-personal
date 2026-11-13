@@ -1,0 +1,28 @@
+
+# Entornos virtuales
+.venv/
+venv/
+env/
+
+# Variables de entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Base de datos
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# Caché de Python
+__pycache__/
+*.py[cod]
+
+# Archivos de editores
+.vscode/
+.idea/
+
+# Archivos temporales
+*.log
+.DS_Store

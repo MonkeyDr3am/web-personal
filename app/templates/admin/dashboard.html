@@ -1,0 +1,53 @@
+
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Panel principal{% endblock %}
+
+{% block content %}
+
+<section class="dashboard">
+
+    <div class="dashboard-heading">
+        <span class="login-label">Panel privado</span>
+
+        <h1>Bienvenido, {{ current_user.username }}</h1>
+
+        <p>
+            Desde aquí podrás administrar los contenidos de tu web personal.
+        </p>
+    </div>
+
+    <div class="dashboard-grid">
+
+        <article class="dashboard-card">
+            <h2>Proyectos</h2>
+            <p>
+                Próximamente podrás crear, editar y eliminar los proyectos
+                de tu portfolio.
+            </p>
+        </article>
+
+        <article class="dashboard-card">
+            <h2>Insignias</h2>
+            <p>
+                Próximamente podrás gestionar tus insignias y certificaciones.
+            </p>
+        </article>
+
+        <article class="dashboard-card">
+            <h2>Mensajes</h2>
+            <p>
+                Próximamente podrás consultar los mensajes recibidos
+                desde el formulario de contacto.
+            </p>
+        </article>
+
+    </div>
+
+    <a href="{{ url_for('main.index') }}" class="back-link">
+        Visitar la web pública
+    </a>
+
+</section>
+
+{% endblock %}

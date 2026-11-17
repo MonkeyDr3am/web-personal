@@ -21,3 +21,14 @@ class Config:
     )
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+
+    # Seguridad de las cookies de sesión.
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
+
+    # Protección CSRF de Flask-WTF.
+    WTF_CSRF_ENABLED = True
+
+    # Duración de la sesión permanente.
+    REMEMBER_COOKIE_HTTPONLY = True
+    REMEMBER_COOKIE_SAMESITE = "Lax"

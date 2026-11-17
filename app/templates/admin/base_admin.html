@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>{% block title %}Administración{% endblock %} | Web personal</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/admin.css') }}"
+    >
+</head>
+<body class="admin-body">
+
+    <header class="admin-header">
+        <div class="admin-header-content">
+            <a href="{{ url_for('admin.dashboard') }}" class="admin-brand">
+                Administración
+            </a>
+
+            {% if current_user.is_authenticated %}
+                <div class="admin-user">
+                    <span>{{ current_user.username }}</span>
+
+                    <form method="POST" action="{{ url_for('admin.logout') }}">
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            value="{{ csrf_token() }}"
+                        >
+                        <button type="submit" class="admin-logout">
+                            Cerrar sesión
+                        </button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+    </header>
+
+    <main class="admin-main">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="admin-flashes">
+                    {% for category, message in messages %}
+                        <div class="admin-alert admin-alert-{{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+
+    </main>
+
+</body>
+</html>

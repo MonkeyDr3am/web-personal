@@ -4,14 +4,10 @@
 {% block title %}Panel principal{% endblock %}
 
 {% block content %}
-
 <section class="dashboard">
-
     <div class="dashboard-heading">
         <span class="login-label">Panel privado</span>
-
         <h1>Bienvenido, {{ current_user.username }}</h1>
-
         <p>
             Desde aquí podrás administrar los contenidos de tu web personal.
         </p>
@@ -19,35 +15,65 @@
 
     <div class="dashboard-grid">
 
-        <article class="dashboard-card">
+        <a href="{{ url_for('admin.projects') }}"
+           class="dashboard-card dashboard-card-link">
             <h2>Proyectos</h2>
             <p>
-                Próximamente podrás crear, editar y eliminar los proyectos
-                de tu portfolio.
+                Crea, consulta, edita y elimina los proyectos
+                que aparecen en tu portfolio.
             </p>
-        </article>
+            <span class="dashboard-card-action">
+                Gestionar proyectos →
+            </span>
+        </a>
 
-        <article class="dashboard-card">
-            <h2>Insignias</h2>
+        <a href="{{ url_for('admin.badges') }}"
+           class="dashboard-card dashboard-card-link">
+            <h2>Insignias y certificaciones</h2>
             <p>
-                Próximamente podrás gestionar tus insignias y certificaciones.
+                Administra tus insignias, credenciales y
+                certificaciones profesionales.
             </p>
-        </article>
+            <span class="dashboard-card-action">
+                Gestionar insignias →
+            </span>
+        </a>
 
-        <article class="dashboard-card">
+        <a href="{{ url_for('admin.messages') }}"
+           class="dashboard-card dashboard-card-link">
+
             <h2>Mensajes</h2>
+
             <p>
-                Próximamente podrás consultar los mensajes recibidos
-                desde el formulario de contacto.
+                Consulta los mensajes recibidos desde el formulario
+                de contacto, revisa su contenido y administra
+                su estado de lectura.
             </p>
-        </article>
+
+            <div class="dashboard-message-stats">
+
+                <span>
+                    Total de mensajes:
+                    <strong>{{ messages_count }}</strong>
+                </span>
+
+                <span>
+                    Sin leer:
+                    <strong>{{ unread_messages_count }}</strong>
+                </span>
+
+            </div>
+
+            <span class="dashboard-card-action">
+                Gestionar mensajes →
+            </span>
+
+        </a>
 
     </div>
 
     <a href="{{ url_for('main.index') }}" class="back-link">
         Visitar la web pública
     </a>
-
 </section>
-
 {% endblock %}

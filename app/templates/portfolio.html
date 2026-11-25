@@ -4,11 +4,14 @@
 {% block title %}Portfolio | Mi espacio digital{% endblock %}
 
 {% block content %}
+
 <section class="hero">
     <div class="container">
         <div class="hero-content">
             <span class="hero-label">Portfolio</span>
+
             <h1>Mis proyectos</h1>
+
             <p class="hero-description">
                 Aquí encontrarás una recopilación de mis proyectos
                 personales, académicos y tecnológicos.
@@ -16,4 +19,112 @@
         </div>
     </div>
 </section>
+
+<section class="portfolio-section">
+    <div class="container">
+
+        {% if projects %}
+
+            <div class="portfolio-grid">
+
+                {% for project in projects %}
+
+                    <article class="portfolio-card">
+
+                        {% if project.image %}
+                            <div class="portfolio-card-image">
+                                <img
+                                    src="{{ url_for('static', filename=project.image) }}"
+                                    alt="Imagen del proyecto {{ project.title }}"
+                                    loading="lazy"
+                                >
+                            </div>
+                        {% endif %}
+
+                        <div class="portfolio-card-content">
+
+                            <div class="portfolio-card-header">
+
+                                {% if project.category %}
+                                    <span class="portfolio-category">
+                                        {{ project.category }}
+                                    </span>
+                                {% endif %}
+
+                                {% if project.featured %}
+                                    <span class="portfolio-featured">
+                                        Destacado
+                                    </span>
+                                {% endif %}
+
+                            </div>
+
+                            <h2>{{ project.title }}</h2>
+
+                            <p class="portfolio-description">
+                                {{ project.description }}
+                            </p>
+
+                            {% if project.technologies %}
+                                <div class="portfolio-technologies">
+
+                                    {% for technology in project.technologies %}
+                                        <span class="technology-tag">
+                                            {{ technology }}
+                                        </span>
+                                    {% endfor %}
+
+                                </div>
+                            {% endif %}
+
+                            <div class="portfolio-card-links">
+
+                                {% if project.github_url %}
+                                    <a
+                                        href="{{ project.github_url }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        Ver código en GitHub
+                                    </a>
+                                {% endif %}
+
+                                {% if project.demo_url %}
+                                    <a
+                                        href="{{ project.demo_url }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        Ver demostración
+                                    </a>
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="portfolio-empty">
+
+                <h2>Próximamente habrá proyectos</h2>
+
+                <p>
+                    Estoy trabajando en nuevos proyectos que compartiré
+                    aquí próximamente. ¡Vuelve pronto!
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+</section>
+
 {% endblock %}

@@ -1,0 +1,126 @@
+
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Mensajes recibidos{% endblock %}
+
+{% block content %}
+
+<section class="admin-section">
+
+    <div class="admin-section-header">
+        <div>
+            <h1>Mensajes recibidos</h1>
+            <p>
+                Consulta y administra los mensajes enviados desde
+                el formulario de contacto.
+            </p>
+        </div>
+    </div>
+
+    {% if messages %}
+
+        <div class="admin-table-container">
+
+            <table class="admin-table">
+
+                <thead>
+                    <tr>
+                        <th>Estado</th>
+                        <th>Remitente</th>
+                        <th>Asunto</th>
+                        <th>Fecha</th>
+                        <th>Estado del correo</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for message in messages %}
+                        <tr>
+
+                            <td>
+                                {% if message.is_read %}
+                                    <span class="admin-status admin-status-read">
+                                        Leído
+                                    </span>
+                                {% else %}
+                                    <span class="admin-status admin-status-unread">
+                                        No leído
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <strong>{{ message.name }}</strong>
+                                <br>
+                                <small>{{ message.email }}</small>
+                            </td>
+
+                            <td>{{ message.subject }}</td>
+
+                            <td>
+                                {{ message.created_at.strftime("%d/%m/%Y %H:%M") }}
+                            </td>
+
+                            <td>
+                                {{ message.email_status }}
+                            </td>
+
+                            <td>
+                                <div class="admin-table-actions">
+
+                                    <a
+                                        href="{{ url_for('admin.view_message', message_id=message.id) }}"
+                                        class="admin-button"
+                                    >
+                                        Ver mensaje
+                                    </a>
+
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for('admin.delete_message', message_id=message.id) }}"
+                                        onsubmit="return confirm('¿Estás seguro de que quieres eliminar este mensaje? Esta acción no se puede deshacer.');"
+                                    >
+                                        <input
+                                            type="hidden"
+                                            name="csrf_token"
+                                            value="{{ csrf_token() }}"
+                                        >
+
+                                        <button
+                                            type="submit"
+                                            class="admin-button admin-button-danger"
+                                        >
+                                            Eliminar
+                                        </button>
+                                    </form>
+
+                                </div>
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <div class="admin-empty-state">
+            <h2>Todavía no hay mensajes</h2>
+
+            <p>
+                Cuando haya un mensaje, aparecerá aquí.
+            </p>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,130 @@
+
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Gestión de insignias{% endblock %}
+
+{% block content %}
+
+<section class="admin-section">
+
+    <div class="admin-section-header">
+        <div>
+            <h1>Gestión de insignias</h1>
+            <p>Administra tus insignias y certificaciones.</p>
+        </div>
+
+        <a
+            href="{{ url_for('admin.create_badge') }}"
+            class="admin-button admin-button-primary"
+        >
+            + Nueva insignia
+        </a>
+    </div>
+
+    {% if badges %}
+
+        <div class="admin-table-container">
+
+            <table class="admin-table">
+
+                <thead>
+                    <tr>
+                        <th>Credencial</th>
+                        <th>Emisor</th>
+                        <th>Plataforma</th>
+                        <th>Fecha de obtención</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for badge in badges %}
+
+                        <tr>
+                            <td>
+                                <strong>{{ badge.title }}</strong>
+                            </td>
+
+                            <td>
+                                {{ badge.issuer }}
+                            </td>
+
+                            <td>
+                                {{ badge.platform or "No especificada" }}
+                            </td>
+
+                            <td>
+                                {% if badge.issued_at %}
+                                    {{ badge.issued_at.strftime("%d/%m/%Y") }}
+                                {% else %}
+                                    Sin fecha
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <div class="admin-table-actions">
+
+                                    <a
+                                        href="{{ url_for('admin.edit_badge', badge_id=badge.id) }}"
+                                        class="admin-button admin-button-secondary"
+                                    >
+                                        Editar
+                                    </a>
+
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for('admin.delete_badge', badge_id=badge.id) }}"
+                                        onsubmit="return confirm('¿Estás seguro de que quieres eliminar esta insignia?');"
+                                    >
+                                        <input
+                                            type="hidden"
+                                            name="csrf_token"
+                                            value="{{ csrf_token() }}"
+                                        >
+
+                                        <button
+                                            type="submit"
+                                            class="admin-button admin-button-danger"
+                                        >
+                                            Eliminar
+                                        </button>
+                                    </form>
+
+                                </div>
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <div class="admin-empty-state">
+
+            <h2>Todavía no hay insignias</h2>
+
+            <p>
+                Cuando añadas tu primera insignia o certificación,
+                aparecerá aquí.
+            </p>
+
+            <a
+                href="{{ url_for('admin.create_badge') }}"
+                class="admin-button admin-button-primary"
+            >
+                Crear primera insignia
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

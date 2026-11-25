@@ -4,16 +4,120 @@
 {% block title %}Contacto | Mi espacio digital{% endblock %}
 
 {% block content %}
+
 <section class="hero">
     <div class="container">
         <div class="hero-content">
             <span class="hero-label">Hablemos</span>
             <h1>Contacto</h1>
             <p class="hero-description">
-                Próximamente encontrarás aquí un formulario
-                para poder ponerte en contacto conmigo.
+                ¿Tienes alguna pregunta, propuesta o simplemente quieres
+                ponerte en contacto conmigo? Estaré encantado de leerte.
             </p>
         </div>
     </div>
 </section>
+
+<section class="contact-section">
+    <div class="container">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="contact-flashes">
+                    {% for category, message in messages %}
+                        <div class="contact-alert contact-alert-{{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="contact-content">
+
+            <div class="contact-intro">
+                <h2>Envíame un mensaje</h2>
+                <p>
+                    Completa el siguiente formulario y recibiré tu mensaje.
+                    Te responderé lo antes posible.
+                </p>
+            </div>
+
+            <form method="POST"
+                  action="{{ url_for('main.contact') }}"
+                  class="contact-form"
+                  novalidate>
+
+                {{ form.hidden_tag() }}
+
+                <div class="contact-form-group">
+                    {{ form.name.label }}
+                    {{ form.name(
+                        class="contact-input",
+                        placeholder="Tu nombre",
+                        autocomplete="name"
+                    ) }}
+
+                    {% for error in form.name.errors %}
+                        <span class="contact-form-error">
+                            {{ error }}
+                        </span>
+                    {% endfor %}
+                </div>
+
+                <div class="contact-form-group">
+                    {{ form.email.label }}
+                    {{ form.email(
+                        class="contact-input",
+                        placeholder="tu@email.com",
+                        autocomplete="email"
+                    ) }}
+
+                    {% for error in form.email.errors %}
+                        <span class="contact-form-error">
+                            {{ error }}
+                        </span>
+                    {% endfor %}
+                </div>
+
+                <div class="contact-form-group">
+                    {{ form.subject.label }}
+                    {{ form.subject(
+                        class="contact-input",
+                        placeholder="Asunto del mensaje"
+                    ) }}
+
+                    {% for error in form.subject.errors %}
+                        <span class="contact-form-error">
+                            {{ error }}
+                        </span>
+                    {% endfor %}
+                </div>
+
+                <div class="contact-form-group">
+                    {{ form.message.label }}
+                    {{ form.message(
+                        class="contact-input contact-textarea",
+                        placeholder="Escribe aquí tu mensaje...",
+                        rows="7"
+                    ) }}
+
+                    {% for error in form.message.errors %}
+                        <span class="contact-form-error">
+                            {{ error }}
+                        </span>
+                    {% endfor %}
+                </div>
+
+                <div class="contact-form-actions">
+                    {{ form.submit(class="contact-submit") }}
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+</section>
+
 {% endblock %}

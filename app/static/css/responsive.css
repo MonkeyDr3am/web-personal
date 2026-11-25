@@ -20,6 +20,16 @@
     .hero {
         padding: 85px 0;
     }
+
+    .portfolio-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .badges-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
 }
 
 
@@ -104,6 +114,53 @@
     .footer-links {
         flex-wrap: wrap;
     }
+
+    .portfolio-section,
+    .badges-section {
+        padding: 20px 0 60px;
+    }
+
+    .portfolio-grid,
+    .badges-grid {
+        grid-template-columns: 1fr;
+        gap: 22px;
+    }
+
+    .portfolio-card-content,
+    .badge-card-content {
+        padding: 22px;
+    }
+
+    .portfolio-card h2 {
+        font-size: 1.3rem;
+    }
+
+    .badge-card-image {
+        min-height: 170px;
+    }
+
+    .badge-card-image img {
+        height: 145px;
+    }
+
+    .portfolio-empty,
+    .badges-empty-state {
+        padding: 45px 22px;
+    }
+
+    /* Formulario de contacto */
+
+    .contact-section {
+        padding: 20px 0 60px;
+    }
+
+    .contact-content {
+        padding: 24px 18px;
+    }
+
+    .contact-form {
+        gap: 19px;
+    }
 }
 
 
@@ -124,6 +181,12 @@
 
     .info-card {
         padding: 22px;
+    }
+
+    /* Formulario de contacto */
+
+    .contact-submit {
+        width: 100%;
     }
 }
 

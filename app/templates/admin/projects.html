@@ -1,0 +1,131 @@
+
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Gestión de proyectos{% endblock %}
+
+{% block content %}
+
+<section class="admin-section">
+
+    <div class="admin-section-header">
+        <div>
+            <h1>Gestión de proyectos</h1>
+            <p>Administra los proyectos de tu portfolio.</p>
+        </div>
+
+        <a
+            href="{{ url_for('admin.create_project') }}"
+            class="admin-button admin-button-primary"
+        >
+            + Nuevo proyecto
+        </a>
+    </div>
+
+    {% if projects %}
+
+        <div class="admin-table-container">
+
+            <table class="admin-table">
+
+                <thead>
+                    <tr>
+                        <th>Proyecto</th>
+                        <th>Categoría</th>
+                        <th>Destacado</th>
+                        <th>Última actualización</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for project in projects %}
+
+                        <tr>
+                            <td>
+                                <strong>{{ project.title }}</strong>
+                            </td>
+
+                            <td>
+                                {{ project.category or "Sin categoría" }}
+                            </td>
+
+                            <td>
+                                {% if project.featured %}
+                                    <span class="admin-status admin-status-success">
+                                        Sí
+                                    </span>
+                                {% else %}
+                                    <span class="admin-status">
+                                        No
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ project.updated_at.strftime("%d/%m/%Y") }}
+                            </td>
+
+                            <td>
+                                <div class="admin-table-actions">
+
+                                    <a
+                                        href="{{ url_for('admin.edit_project', project_id=project.id) }}"
+                                        class="admin-button admin-button-secondary"
+                                    >
+                                        Editar
+                                    </a>
+
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for('admin.delete_project', project_id=project.id) }}"
+                                        onsubmit="return confirm('¿Estás seguro de que quieres eliminar este proyecto? Esta acción no se puede deshacer.');"
+                                    >
+                                        <input
+                                            type="hidden"
+                                            name="csrf_token"
+                                            value="{{ csrf_token() }}"
+                                        >
+
+                                        <button
+                                            type="submit"
+                                            class="admin-button admin-button-danger"
+                                        >
+                                            Eliminar
+                                        </button>
+                                    </form>
+
+                                </div>
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <div class="admin-empty-state">
+            <h2>Todavía no hay proyectos</h2>
+
+            <p>
+                Cuando añadas tu primer proyecto, aparecerá aquí.
+            </p>
+
+            <a
+                href="{{ url_for('admin.create_project') }}"
+                class="admin-button admin-button-primary"
+            >
+                Crear primer proyecto
+            </a>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

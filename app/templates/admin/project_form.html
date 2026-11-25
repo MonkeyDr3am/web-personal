@@ -1,0 +1,146 @@
+
+{% extends "admin/base_admin.html" %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+
+<section class="admin-section">
+
+    <div class="admin-section-header">
+        <div>
+            <h1>{{ page_title }}</h1>
+
+            <p>
+                Introduce los datos del proyecto.
+            </p>
+        </div>
+    </div>
+
+    <div class="admin-form-container">
+
+        <form method="POST" novalidate>
+
+            {{ form.hidden_tag() }}
+
+            <div class="admin-form-group">
+                {{ form.title.label }}
+
+                {{ form.title(
+                    class="admin-input",
+                    placeholder="Ej. Mi aplicación web"
+                ) }}
+
+                {% for error in form.title.errors %}
+                    <span class="admin-form-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="admin-form-group">
+                {{ form.description.label }}
+
+                {{ form.description(
+                    class="admin-input",
+                    rows="6",
+                    placeholder="Describe el proyecto..."
+                ) }}
+
+                {% for error in form.description.errors %}
+                    <span class="admin-form-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="admin-form-group">
+                {{ form.technologies.label }}
+
+                {{ form.technologies(
+                    class="admin-input",
+                    placeholder="Python, Flask, HTML, CSS"
+                ) }}
+
+                <small>
+                    Separa las tecnologías mediante comas.
+                </small>
+
+                {% for error in form.technologies.errors %}
+                    <span class="admin-form-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="admin-form-group">
+                {{ form.github_url.label }}
+
+                {{ form.github_url(
+                    class="admin-input",
+                    placeholder="https://github.com/usuario/proyecto"
+                ) }}
+
+                {% for error in form.github_url.errors %}
+                    <span class="admin-form-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="admin-form-group">
+                {{ form.demo_url.label }}
+
+                {{ form.demo_url(
+                    class="admin-input",
+                    placeholder="https://ejemplo.com"
+                ) }}
+
+                {% for error in form.demo_url.errors %}
+                    <span class="admin-form-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="admin-form-group">
+                {{ form.image.label }}
+
+                {{ form.image(
+                    class="admin-input",
+                    placeholder="img/projects/mi-proyecto.webp"
+                ) }}
+
+                {% for error in form.image.errors %}
+                    <span class="admin-form-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="admin-form-group">
+                {{ form.category.label }}
+
+                {{ form.category(
+                    class="admin-input",
+                    placeholder="Ej. Desarrollo web"
+                ) }}
+
+                {% for error in form.category.errors %}
+                    <span class="admin-form-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="admin-form-checkbox">
+                {{ form.featured() }}
+                {{ form.featured.label }}
+            </div>
+
+            <div class="admin-form-actions">
+
+                {{ form.submit(class="admin-button admin-button-primary") }}
+
+                <a
+                    href="{{ url_for('admin.projects') }}"
+                    class="admin-button admin-button-secondary"
+                >
+                    Cancelar
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}

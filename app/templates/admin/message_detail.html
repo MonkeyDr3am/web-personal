@@ -1,0 +1,101 @@
+
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Mensaje: {{ message.subject }}{% endblock %}
+
+{% block content %}
+
+<section class="admin-section">
+
+    <div class="admin-section-header">
+        <div>
+            <h1>Detalle del mensaje</h1>
+            <p>Consulta la información y el contenido del mensaje recibido.</p>
+        </div>
+    </div>
+
+    <div class="admin-message-detail">
+
+        <div class="admin-message-detail-header">
+            <div>
+                <h2>{{ message.subject }}</h2>
+
+                {% if message.is_read %}
+                    <span class="admin-status admin-status-read">
+                        Leído
+                    </span>
+                {% else %}
+                    <span class="admin-status admin-status-unread">
+                        No leído
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="admin-message-metadata">
+
+            <div class="admin-message-metadata-item">
+                <strong>Remitente</strong>
+                <span>{{ message.name }}</span>
+            </div>
+
+            <div class="admin-message-metadata-item">
+                <strong>Correo electrónico</strong>
+                <a href="mailto:{{ message.email }}">
+                    {{ message.email }}
+                </a>
+            </div>
+
+            <div class="admin-message-metadata-item">
+                <strong>Fecha de recepción</strong>
+                <span>
+                    {{ message.created_at.strftime("%d/%m/%Y a las %H:%M") }}
+                </span>
+            </div>
+
+            <div class="admin-message-metadata-item">
+                <strong>Estado del correo</strong>
+                <span>{{ message.email_status }}</span>
+            </div>
+
+        </div>
+
+        <div class="admin-message-content">
+            <h3>Contenido del mensaje</h3>
+
+            <div class="admin-message-body">{{ message.message }}</div>
+        </div>
+
+        <div class="admin-message-actions">
+
+            <form
+                method="POST"
+                action="{{ url_for('admin.toggle_message_read', message_id=message.id) }}"
+            >
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                {% if message.is_read %}
+                    <button type="submit" class="admin-button">
+                        Marcar como no leído
+                    </button>
+                {% else %}
+                    <button type="submit" class="admin-button">
+                        Marcar como leído
+                    </button>
+                {% endif %}
+            </form>
+
+            <a
+                href="{{ url_for('admin.messages') }}"
+                class="admin-button admin-button-secondary"
+            >
+                Volver a los mensajes
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -22,6 +22,14 @@ class Config:
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
+    # Configuración del servicio de correo Resend.
+    RESEND_API_KEY = os.getenv("RESEND_API_KEY")
+    RESEND_SENDER = os.getenv(
+        "RESEND_SENDER",
+        "onboarding@resend.dev"
+    )
+    CONTACT_EMAIL = os.getenv("CONTACT_EMAIL")
+
     # Seguridad de las cookies de sesión.
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"

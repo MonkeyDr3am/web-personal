@@ -1,0 +1,133 @@
+
+{% extends "admin/base_admin.html" %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+
+<section class="admin-section">
+
+    <div class="admin-section-header">
+        <div>
+            <h1>{{ page_title }}</h1>
+
+            <p>
+                Introduce los datos de la insignia o certificación.
+            </p>
+        </div>
+    </div>
+
+    <div class="admin-form-container">
+
+        <form method="POST" novalidate>
+
+            {{ form.hidden_tag() }}
+
+            <div class="admin-form-group">
+                {{ form.title.label }}
+
+                {{ form.title(
+                    class="admin-input",
+                    placeholder="Ej. Python for Everybody"
+                ) }}
+
+                {% for error in form.title.errors %}
+                    <span class="admin-form-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="admin-form-group">
+                {{ form.issuer.label }}
+
+                {{ form.issuer(
+                    class="admin-input",
+                    placeholder="Ej. University of Michigan"
+                ) }}
+
+                {% for error in form.issuer.errors %}
+                    <span class="admin-form-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="admin-form-group">
+                {{ form.platform.label }}
+
+                {{ form.platform(
+                    class="admin-input",
+                    placeholder="Ej. Coursera o Credly"
+                ) }}
+
+                {% for error in form.platform.errors %}
+                    <span class="admin-form-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="admin-form-group">
+                {{ form.badge_url.label }}
+
+                {{ form.badge_url(
+                    class="admin-input",
+                    placeholder="https://www.credly.com/badges/..."
+                ) }}
+
+                {% for error in form.badge_url.errors %}
+                    <span class="admin-form-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="admin-form-group">
+                {{ form.image_url.label }}
+
+                {{ form.image_url(
+                    class="admin-input",
+                    placeholder="https://ejemplo.com/imagen.png"
+                ) }}
+
+                {% for error in form.image_url.errors %}
+                    <span class="admin-form-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="admin-form-group">
+                {{ form.category.label }}
+
+                {{ form.category(
+                    class="admin-input",
+                    placeholder="Ej. Programación, IA, Redes..."
+                ) }}
+
+                {% for error in form.category.errors %}
+                    <span class="admin-form-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="admin-form-group">
+                {{ form.issued_at.label }}
+
+                {{ form.issued_at(class="admin-input") }}
+
+                {% for error in form.issued_at.errors %}
+                    <span class="admin-form-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="admin-form-actions">
+
+                {{ form.submit(class="admin-button admin-button-primary") }}
+
+                <a
+                    href="{{ url_for('admin.badges') }}"
+                    class="admin-button admin-button-secondary"
+                >
+                    Cancelar
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}

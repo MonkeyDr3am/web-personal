@@ -1,0 +1,88 @@
+
+"""
+Formulario para crear y editar insignias y certificaciones.
+"""
+
+from flask_wtf import FlaskForm
+from wtforms import (
+    DateField,
+    StringField,
+    SubmitField
+)
+from wtforms.validators import (
+    DataRequired,
+    Length,
+    Optional,
+    URL
+)
+
+
+class BadgeForm(FlaskForm):
+    """Formulario de gestión de insignias."""
+
+    title = StringField(
+        "Nombre de la insignia o certificación",
+        validators=[
+            DataRequired(
+                message="Introduce el nombre de la insignia o certificación."
+            ),
+            Length(max=200)
+        ]
+    )
+
+    issuer = StringField(
+        "Organización emisora",
+        validators=[
+            DataRequired(
+                message="Introduce la organización emisora."
+            ),
+            Length(max=150)
+        ]
+    )
+
+    platform = StringField(
+        "Plataforma",
+        validators=[
+            Optional(),
+            Length(max=100)
+        ]
+    )
+
+    badge_url = StringField(
+        "URL de la insignia o credencial",
+        validators=[
+            Optional(),
+            Length(max=500),
+            URL(message="Introduce una URL válida.")
+        ]
+    )
+
+    image_url = StringField(
+        "URL de la imagen",
+        validators=[
+            Optional(),
+            Length(max=500),
+            URL(message="Introduce una URL válida.")
+        ]
+    )
+
+    category = StringField(
+        "Categoría",
+        validators=[
+            Optional(),
+            Length(max=100)
+        ]
+    )
+
+    issued_at = DateField(
+        "Fecha de obtención",
+        format="%Y-%m-%d",
+        validators=[
+            Optional()
+        ],
+        render_kw={
+            "type": "date"
+        }
+    )
+
+    submit = SubmitField("Guardar insignia")

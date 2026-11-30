@@ -32,6 +32,9 @@ class Config:
 
     # Seguridad de las cookies de sesión.
     SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SECURE = os.getenv(
+        "SESSION_COOKIE_SECURE", "False"
+    ).lower() == "true"
     SESSION_COOKIE_SAMESITE = "Lax"
 
     # Protección CSRF de Flask-WTF.
@@ -39,4 +42,39 @@ class Config:
 
     # Duración de la sesión permanente.
     REMEMBER_COOKIE_HTTPONLY = True
+    REMEMBER_COOKIE_SECURE = SESSION_COOKIE_SECURE
     REMEMBER_COOKIE_SAMESITE = "Lax"
+
+    # Configuración de Flask-Limiter.
+    RATELIMIT_HEADERS_ENABLED = True
+    RATELIMIT_STORAGE_URI = os.getenv(
+        "RATELIMIT_STORAGE_URI",
+        "memory://"
+    )
+
+
+class TestingConfig(Config):
+    """Configuración específica para las pruebas automatizadas."""
+
+    TESTING = True
+    DEBUG = False
+
+    # Base de datos SQLite independiente en memoria.
+    SQLALCHEMY_DATABASE_URI = "sqlite://"
+
+    # Clave exclusiva para las pruebas.
+    SECRET_KEY = "testing-secret-key-not-for-production"
+
+    # Mantener CSRF activado durante las pruebas.
+    WTF_CSRF_ENABLED = True
+
+    # Evitar el envío de correos reales.
+    RESEND_API_KEY = None
+    CONTACT_EMAIL = None
+
+    # Almacenamiento independiente para los límites de peticiones.
+    RATELIMIT_STORAGE_URI = "memory://"
+
+    # No activar cookies seguras en el entorno de pruebas.
+    SESSION_COOKIE_SECURE = False
+    REMEMBER_COOKIE_SECURE = False

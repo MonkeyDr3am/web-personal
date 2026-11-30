@@ -4,16 +4,387 @@
 {% block title %}Sobre esta web | Mi espacio digital{% endblock %}
 
 {% block content %}
+
+<!-- Presentación -->
 <section class="hero">
     <div class="container">
         <div class="hero-content">
             <span class="hero-label">Detrás del proyecto</span>
+
             <h1>Sobre esta web</h1>
+
             <p class="hero-description">
-                Aquí explicaré cómo está construida esta aplicación,
-                qué tecnologías utiliza y cómo evoluciona.
+                Un espacio personal desarrollado desde cero para
+                compartir proyectos, conocimientos y experiencias
+                en el mundo de la tecnología.
             </p>
         </div>
     </div>
 </section>
+
+
+<!-- Contenido principal -->
+<section class="about-section">
+    <div class="container">
+
+        <!-- Objetivo del proyecto -->
+        <article class="about-block">
+            <span class="about-label">01 · El proyecto</span>
+
+            <h2>¿Por qué he creado esta web?</h2>
+
+            <p>
+                Este proyecto nace con la idea de disponer de un espacio
+                propio en el que mostrar mis proyectos, compartir mis
+                conocimientos y reunir las insignias y certificaciones
+                que voy consiguiendo durante mi formación.
+            </p>
+
+            <p>
+                También es una oportunidad para poner en práctica los
+                conocimientos adquiridos en desarrollo web, programación,
+                administración de sistemas y seguridad informática.
+            </p>
+
+            <p>
+                Más allá del resultado final, desarrollar esta aplicación
+                me permite aprender trabajando con un proyecto real:
+                desde el diseño de la interfaz hasta la programación
+                del servidor, la gestión de bases de datos y las pruebas
+                de seguridad.
+            </p>
+        </article>
+
+
+        <!-- Tecnologías -->
+        <article class="about-block">
+            <span class="about-label">02 · Tecnologías</span>
+
+            <h2>¿Con qué está construida?</h2>
+
+            <p>
+                La aplicación utiliza distintas tecnologías que trabajan
+                conjuntamente para ofrecer una web dinámica, funcional
+                y adaptable a diferentes dispositivos.
+            </p>
+
+            <div class="about-tech-grid">
+
+                <div class="about-tech-card">
+                    <h3>Python</h3>
+                    <p>
+                        Lenguaje principal del backend. Se encarga de la
+                        lógica de la aplicación, el procesamiento de datos
+                        y la comunicación con la base de datos.
+                    </p>
+                </div>
+
+                <div class="about-tech-card">
+                    <h3>Flask</h3>
+                    <p>
+                        Framework web utilizado para gestionar las rutas,
+                        las peticiones, las plantillas y el funcionamiento
+                        general del servidor.
+                    </p>
+                </div>
+
+                <div class="about-tech-card">
+                    <h3>SQLite</h3>
+                    <p>
+                        Sistema de base de datos utilizado para almacenar
+                        los proyectos, las insignias, los mensajes de
+                        contacto y los datos del administrador.
+                    </p>
+                </div>
+
+                <div class="about-tech-card">
+                    <h3>HTML5</h3>
+                    <p>
+                        Proporciona la estructura y el contenido de las
+                        páginas mediante plantillas renderizadas con
+                        Jinja2.
+                    </p>
+                </div>
+
+                <div class="about-tech-card">
+                    <h3>CSS3</h3>
+                    <p>
+                        Se ocupa del diseño visual, la distribución
+                        de los elementos, las animaciones y la adaptación
+                        de la interfaz a distintos tamaños de pantalla.
+                    </p>
+                </div>
+
+                <div class="about-tech-card">
+                    <h3>JavaScript</h3>
+                    <p>
+                        Añade interactividad en el navegador y permite
+                        gestionar funcionalidades como el cambio entre
+                        los temas claro y oscuro.
+                    </p>
+                </div>
+
+            </div>
+        </article>
+
+
+        <!-- Arquitectura -->
+        <article class="about-block">
+            <span class="about-label">03 · Arquitectura</span>
+
+            <h2>¿Cómo está organizada?</h2>
+
+            <p>
+                La aplicación sigue una estructura modular basada en
+                Flask. El objetivo es separar las distintas
+                responsabilidades para facilitar el mantenimiento,
+                las pruebas y la ampliación de funcionalidades.
+            </p>
+
+            <div class="about-architecture">
+
+                <div class="about-architecture-item">
+                    <h3>Interfaz y presentación</h3>
+                    <p>
+                        HTML, CSS, JavaScript y plantillas Jinja2
+                        se encargan de mostrar el contenido y permitir
+                        la interacción con el usuario.
+                    </p>
+                </div>
+
+                <div class="about-architecture-item">
+                    <h3>Servidor y lógica de aplicación</h3>
+                    <p>
+                        Flask gestiona las rutas públicas y privadas,
+                        los formularios, las operaciones y las
+                        comunicaciones entre los distintos componentes.
+                    </p>
+                </div>
+
+                <div class="about-architecture-item">
+                    <h3>Modelos y persistencia</h3>
+                    <p>
+                        Flask-SQLAlchemy facilita la comunicación con
+                        SQLite, mientras que Flask-Migrate permite
+                        gestionar los cambios en la estructura de
+                        la base de datos.
+                    </p>
+                </div>
+
+                <div class="about-architecture-item">
+                    <h3>Administración y seguridad</h3>
+                    <p>
+                        Flask-Login gestiona la autenticación,
+                        Flask-WTF proporciona formularios y protección
+                        CSRF, y Flask-Limiter ayuda a limitar las
+                        peticiones para prevenir abusos.
+                    </p>
+                </div>
+
+                <div class="about-architecture-item">
+                    <h3>Notificaciones</h3>
+                    <p>
+                        Resend se utiliza para enviar notificaciones
+                        por correo electrónico cuando alguien utiliza
+                        el formulario de contacto.
+                    </p>
+                </div>
+
+                <div class="about-architecture-item">
+                    <h3>Pruebas y análisis</h3>
+                    <p>
+                        Pytest y Coverage.py permiten comprobar el
+                        funcionamiento de la aplicación y medir la
+                        cobertura de las pruebas. Bandit y pip-audit
+                        ayudan a detectar posibles problemas de seguridad.
+                    </p>
+                </div>
+
+            </div>
+        </article>
+
+
+        <!-- Diseño -->
+        <article class="about-block">
+            <span class="about-label">04 · Diseño</span>
+
+            <h2>Identidad visual y temas</h2>
+
+            <p>
+                El diseño utiliza una paleta de colores basada en tonos
+                marrones, morados y naranjas. La combinación busca
+                transmitir una identidad tecnológica sin recurrir
+                a una apariencia excesivamente recargada.
+            </p>
+
+            <p>
+                La aplicación dispone de dos temas visuales:
+            </p>
+
+            <div class="about-theme-grid">
+
+                <div class="about-theme-card about-theme-dark">
+                    <h3>Tema oscuro</h3>
+
+                    <p>
+                        Utiliza un fondo marrón muy oscuro, acompañado
+                        de morado como color principal y naranja
+                        como acento.
+                    </p>
+
+                    <div class="about-color-list">
+                        <span style="background-color: #1E1611;"
+                              title="Fondo: #1E1611"></span>
+
+                        <span style="background-color: #7B2CBF;"
+                              title="Morado: #7B2CBF"></span>
+
+                        <span style="background-color: #FF6B00;"
+                              title="Naranja: #FF6B00"></span>
+
+                        <span style="background-color: #F4F0EC;"
+                              title="Texto: #F4F0EC"></span>
+                    </div>
+                </div>
+
+                <div class="about-theme-card about-theme-light">
+                    <h3>Tema claro</h3>
+
+                    <p>
+                        Combina un fondo cálido y claro con tonos
+                        morados y detalles naranjas para mantener
+                        la identidad visual.
+                    </p>
+
+                    <div class="about-color-list">
+                        <span style="background-color: #FAF6F0;"
+                              title="Fondo: #FAF6F0"></span>
+
+                        <span style="background-color: #3F1B52;"
+                              title="Morado: #3F1B52"></span>
+
+                        <span style="background-color: #FF8800;"
+                              title="Naranja: #FF8800"></span>
+
+                        <span style="background-color: #1E1611;"
+                              title="Texto: #1E1611"></span>
+                    </div>
+                </div>
+
+            </div>
+
+            <p>
+                El usuario puede cambiar entre ambos temas mediante
+                el selector de apariencia de la web.
+            </p>
+        </article>
+
+
+        <!-- Estadísticas del código -->
+        <article class="about-block">
+            <span class="about-label">05 · Código fuente</span>
+
+            <h2>Estadísticas del código fuente</h2>
+
+            <p>
+                Esta sección muestra la distribución de los lenguajes
+                utilizados en el desarrollo de la aplicación, junto
+                con el número de líneas de código de cada uno.
+            </p>
+
+            {% if code_stats %}
+
+                <div class="about-code-summary">
+                    <span class="about-code-total">
+                        {{ "{:,}".format(total_lines).replace(",", ".") }}
+                    </span>
+
+                    <span class="about-code-caption">
+                        Líneas de código
+                    </span>
+                </div>
+
+                <div class="about-code-list">
+
+                    {% for language in code_stats %}
+
+                        <div class="about-code-item">
+
+                            <div class="about-code-heading">
+                                <h3>{{ language.name }}</h3>
+
+                                <span>
+                                    {{ language.percentage }} %
+                                </span>
+                            </div>
+
+                            <div class="about-code-bar">
+                                <div
+                                    class="about-code-bar-fill"
+                                    style="
+                                        width: {{ language.percentage }}%;
+                                        background-color: {{ language.color }};
+                                    "
+                                ></div>
+                            </div>
+
+                            <p>
+                                {{ "{:,}".format(language.lines).replace(",", ".") }}
+                                líneas
+                            </p>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <p class="about-code-note">
+                    Los porcentajes representan la proporción del
+                    tamaño del código en bytes, siguiendo el criterio
+                    de clasificación de GitHub Linguist. El número
+                    de líneas se muestra por separado.
+                </p>
+
+            {% else %}
+
+                <p class="about-code-pending">
+                    Las estadísticas del código fuente estarán
+                    disponibles próximamente.
+                </p>
+
+            {% endif %}
+
+            {% if repository_url %}
+
+                <div class="about-repository">
+                    <p>
+                        ¿Quieres consultar el código fuente o conocer
+                        más detalles del desarrollo?
+                    </p>
+
+                    <a
+                        href="{{ repository_url }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="button"
+                    >
+                        Ver repositorio en GitHub
+                    </a>
+                </div>
+
+            {% else %}
+
+                <p class="about-code-note">
+                    El repositorio público estará disponible
+                    próximamente.
+                </p>
+
+            {% endif %}
+
+        </article>
+
+    </div>
+</section>
+
 {% endblock %}

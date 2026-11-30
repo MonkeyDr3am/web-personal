@@ -17,12 +17,15 @@ from wtforms.validators import (
     URL
 )
 
+from app.forms.filters import strip_filter
+
 
 class ProjectForm(FlaskForm):
     """Formulario de gestión de proyectos."""
 
     title = StringField(
         "Título del proyecto",
+        filters=[strip_filter],
         validators=[
             DataRequired(message="Introduce el título del proyecto."),
             Length(max=150)
@@ -31,6 +34,7 @@ class ProjectForm(FlaskForm):
 
     description = TextAreaField(
         "Descripción",
+        filters=[strip_filter],
         validators=[
             DataRequired(message="Introduce una descripción."),
         ]
@@ -38,6 +42,7 @@ class ProjectForm(FlaskForm):
 
     technologies = StringField(
         "Tecnologías",
+        filters=[strip_filter],
         description="Separa las tecnologías mediante comas.",
         validators=[
             Optional(),
@@ -47,6 +52,7 @@ class ProjectForm(FlaskForm):
 
     github_url = StringField(
         "URL de GitHub",
+        filters=[strip_filter],
         validators=[
             Optional(),
             Length(max=500),
@@ -56,6 +62,7 @@ class ProjectForm(FlaskForm):
 
     demo_url = StringField(
         "URL de demostración",
+        filters=[strip_filter],
         validators=[
             Optional(),
             Length(max=500),
@@ -65,6 +72,7 @@ class ProjectForm(FlaskForm):
 
     image = StringField(
         "Imagen del proyecto",
+        filters=[strip_filter],
         validators=[
             Optional(),
             Length(max=255)
@@ -73,6 +81,7 @@ class ProjectForm(FlaskForm):
 
     category = StringField(
         "Categoría",
+        filters=[strip_filter],
         validators=[
             Optional(),
             Length(max=100)

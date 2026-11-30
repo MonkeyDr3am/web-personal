@@ -16,12 +16,15 @@ from wtforms.validators import (
     URL
 )
 
+from app.forms.filters import strip_filter
+
 
 class BadgeForm(FlaskForm):
     """Formulario de gestión de insignias."""
 
     title = StringField(
         "Nombre de la insignia o certificación",
+        filters=[strip_filter],
         validators=[
             DataRequired(
                 message="Introduce el nombre de la insignia o certificación."
@@ -32,6 +35,7 @@ class BadgeForm(FlaskForm):
 
     issuer = StringField(
         "Organización emisora",
+        filters=[strip_filter],
         validators=[
             DataRequired(
                 message="Introduce la organización emisora."
@@ -42,6 +46,7 @@ class BadgeForm(FlaskForm):
 
     platform = StringField(
         "Plataforma",
+        filters=[strip_filter],
         validators=[
             Optional(),
             Length(max=100)
@@ -50,6 +55,7 @@ class BadgeForm(FlaskForm):
 
     badge_url = StringField(
         "URL de la insignia o credencial",
+        filters=[strip_filter],
         validators=[
             Optional(),
             Length(max=500),
@@ -59,6 +65,7 @@ class BadgeForm(FlaskForm):
 
     image_url = StringField(
         "URL de la imagen",
+        filters=[strip_filter],
         validators=[
             Optional(),
             Length(max=500),
@@ -68,6 +75,7 @@ class BadgeForm(FlaskForm):
 
     category = StringField(
         "Categoría",
+        filters=[strip_filter],
         validators=[
             Optional(),
             Length(max=100)

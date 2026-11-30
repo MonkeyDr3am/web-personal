@@ -12,13 +12,18 @@ from flask import (
     url_for
 )
 
-from app.extensions import db
+from app.extensions import db, limiter
 from app.forms.contact import ContactForm
 from app.models import Badge, Message, Project
 from app.services.email import send_contact_notification
 
 
 main_bp = Blueprint("main", __name__)
+
+
+# Estadísticas estáticas del código fuente.
+# Se completarán después de analizar el repositorio.
+CODE_STATS = []
 
 
 @main_bp.route("/")
@@ -67,13 +72,42 @@ def badges():
 def about():
     """Muestra información sobre la web."""
 
+    # Calcular los totales de las estadísticas.
+    total_bytes = sum(
+        language["bytes"]
+        for language in CODE_STATS
+    )
+
+    total_lines = sum(
+        language["lines"]
+        for language in CODE_STATS
+    )
+
+    # Calcular los porcentajes a partir del tamaño en bytes.
+    code_stats = [
+        {
+            **language,
+            "percentage": round(
+                language["bytes"] / total_bytes * 100,
+                1
+            )
+        }
+        for language in CODE_STATS
+    ] if total_bytes else []
+
     return render_template(
         "about.html",
-        active_page="about"
+        active_page="about",
+        code_stats=code_stats,
+        total_lines=total_lines,
+        repository_url=current_app.config.get(
+            "GITHUB_REPOSITORY_URL"
+        )
     )
 
 
 @main_bp.route("/contact", methods=["GET", "POST"])
+@limiter.limit("5 per hour", methods=["POST"])
 def contact():
     """Muestra y procesa el formulario de contacto."""
 
@@ -81,10 +115,10 @@ def contact():
 
     if form.validate_on_submit():
         new_message = Message(
-            name=form.name.data.strip(),
-            email=form.email.data.strip(),
-            subject=form.subject.data.strip(),
-            message=form.message.data.strip()
+            name=form.name.data,
+            email=form.email.data,
+            subject=form.subject.data,
+            message=form.message.data
         )
 
         # Guardar primero el mensaje en SQLite.

@@ -26,3 +26,8 @@ __pycache__/
 # Archivos temporales
 *.log
 .DS_Store
+
+# Cobertura de pruebas.
+.coverage
+.coverage.*
+htmlcov/

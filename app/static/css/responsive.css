@@ -30,6 +30,10 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 20px;
     }
+
+    .about-tech-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 
@@ -161,6 +165,36 @@
     .contact-form {
         gap: 19px;
     }
+
+    .about-section {
+        padding: 20px 0 60px;
+    }
+
+    .about-block {
+        margin-bottom: 48px;
+    }
+
+    .about-tech-grid,
+    .about-architecture,
+    .about-theme-grid,
+    .about-code-list {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .about-tech-card,
+    .about-architecture-item,
+    .about-theme-card {
+        padding: 22px;
+    }
+
+    .about-code-summary {
+        padding: 25px 18px;
+    }
+
+    .about-repository {
+        padding: 22px;
+    }
 }
 
 
@@ -187,6 +221,17 @@
 
     .contact-submit {
         width: 100%;
+    }
+
+    .about-code-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .about-repository .button {
+        width: 100%;
+        text-align: center;
     }
 }
 

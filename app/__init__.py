@@ -12,9 +12,12 @@ from app.extensions import db, migrate, login_manager, limiter, csrf
 from app.commands import register_commands
 
 
-def create_app():
+def create_app(config_object=None):
     """
     Crea y configura la aplicación Flask.
+
+    Permite seleccionar una configuración específica,
+    por ejemplo, la configuración de pruebas.
     """
 
     # Cargar las variables de entorno.
@@ -22,8 +25,8 @@ def create_app():
 
     app = Flask(__name__, instance_relative_config=True)
 
-    # Cargar la configuración general.
-    app.config.from_object("config.Config")
+    # Cargar la configuración indicada o utilizar la general.
+    app.config.from_object(config_object or "config.Config")
 
     # Crear la carpeta instance si no existe.
     os.makedirs(app.instance_path, exist_ok=True)

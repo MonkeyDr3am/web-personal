@@ -45,8 +45,8 @@ def is_safe_redirect(target):
 def update_project_from_form(project, form):
     """Actualiza los datos de un proyecto a partir del formulario."""
 
-    project.title = form.title.data.strip()
-    project.description = form.description.data.strip()
+    project.title = form.title.data
+    project.description = form.description.data
 
     project.technologies = [
         technology.strip()
@@ -54,23 +54,23 @@ def update_project_from_form(project, form):
         if technology.strip()
     ]
 
-    project.github_url = (form.github_url.data or "").strip() or None
-    project.demo_url = (form.demo_url.data or "").strip() or None
-    project.image = (form.image.data or "").strip() or None
-    project.category = (form.category.data or "").strip() or None
+    project.github_url = form.github_url.data or None
+    project.demo_url = form.demo_url.data or None
+    project.image = form.image.data or None
+    project.category = form.category.data or None
     project.featured = form.featured.data
 
 
 def update_badge_from_form(badge, form):
     """Actualiza los datos de una insignia a partir del formulario."""
 
-    badge.title = form.title.data.strip()
-    badge.issuer = form.issuer.data.strip()
+    badge.title = form.title.data
+    badge.issuer = form.issuer.data
 
-    badge.platform = (form.platform.data or "").strip() or None
-    badge.badge_url = (form.badge_url.data or "").strip() or None
-    badge.image_url = (form.image_url.data or "").strip() or None
-    badge.category = (form.category.data or "").strip() or None
+    badge.platform = form.platform.data or None
+    badge.badge_url = form.badge_url.data or None
+    badge.image_url = form.image_url.data or None
+    badge.category = form.category.data or None
 
     badge.issued_at = form.issued_at.data
 

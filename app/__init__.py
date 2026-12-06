@@ -28,6 +28,14 @@ def create_app(config_object=None):
     # Cargar la configuración indicada o utilizar la general.
     app.config.from_object(config_object or "config.Config")
 
+    # Comprobar que existe una clave secreta segura.
+    secret_key = app.config.get("SECRET_KEY")
+
+    if not isinstance(secret_key, str) or not secret_key.strip():
+        raise RuntimeError(
+            "La aplicación no puede iniciarse sin una SECRET_KEY configurada."
+        )
+
     # Crear la carpeta instance si no existe.
     os.makedirs(app.instance_path, exist_ok=True)
 

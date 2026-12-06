@@ -58,6 +58,20 @@ def sample_badge(database):
     return badge.id
 
 
+def force_commit_failure(monkeypatch, database):
+    """
+    Simula un error al confirmar una transacción
+    en la base de datos.
+    """
+
+    session = database.session()
+
+    def fail_commit():
+        raise RuntimeError("Error simulado al guardar.")
+
+    monkeypatch.setattr(session, "commit", fail_commit)
+
+
 # ============================================================
 # INSIGNIAS PÚBLICAS
 # ============================================================
@@ -178,6 +192,15 @@ def test_authenticated_admin_can_access_new_badge_form(
     )
 
     assert response.status_code == 200
+
+
+# ============================================================
+# REPRESENTACIÓN DE INSIGNIAS
+# ============================================================
+
+def test_badge_repr():
+    badge = Badge(title="Python")
+    assert repr(badge) == "<Badge Python>"
 
 
 # ============================================================
@@ -548,3 +571,282 @@ def test_nonexistent_badge_returns_404(
         response = authenticated_client.get(route)
 
     assert response.status_code == 404
+
+
+# ============================================================
+# VALIDACIÓN DE SEGURIDAD
+# ============================================================
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("badge_url", "javascript:alert(1)"),
+        ("badge_url", "data:text/html,test"),
+        ("image_url", "javascript:alert(1)"),
+        ("image_url", "data:text/html,test")
+    ]
+)
+def test_create_badge_rejects_dangerous_url_schemes(
+    authenticated_client,
+    database,
+    field,
+    value
+):
+    """
+    Comprueba que las URL de insignias solo admiten
+    los protocolos HTTP y HTTPS.
+    """
+
+    csrf_token = get_csrf_token(
+        authenticated_client,
+        "/admin/badges/new"
+    )
+
+    response = authenticated_client.post(
+        "/admin/badges/new",
+        data={
+            "csrf_token": csrf_token,
+            "title": "Insignia con URL peligrosa",
+            "issuer": "Coursera",
+            field: value,
+            "submit": "Guardar"
+        }
+    )
+
+    assert response.status_code == 200
+    assert Badge.query.count() == 0
+
+
+@pytest.mark.parametrize(
+    "csrf_token",
+    [
+        None,
+        "token-invalido"
+    ],
+    ids=[
+        "sin-token",
+        "token-invalido"
+    ]
+)
+@pytest.mark.parametrize(
+    "operation",
+    [
+        "create",
+        "edit",
+        "delete"
+    ]
+)
+def test_badge_mutations_reject_invalid_csrf(
+    authenticated_client,
+    database,
+    sample_badge,
+    operation,
+    csrf_token
+):
+    """
+    Comprueba que crear, editar y eliminar insignias
+    rechaza las peticiones sin un token CSRF válido.
+    """
+
+    if operation == "create":
+        url = "/admin/badges/new"
+        data = {
+            "title": "Insignia no autorizada",
+            "issuer": "Coursera"
+        }
+
+    elif operation == "edit":
+        url = f"/admin/badges/{sample_badge}/edit"
+        data = {
+            "title": "Insignia modificada",
+            "issuer": "IBM"
+        }
+
+    else:
+        url = f"/admin/badges/{sample_badge}/delete"
+        data = {}
+
+    if csrf_token is not None:
+        data["csrf_token"] = csrf_token
+
+    response = authenticated_client.post(
+        url,
+        data=data
+    )
+
+    badge = database.session.get(
+        Badge,
+        sample_badge
+    )
+
+    assert response.status_code == 400
+    assert badge is not None
+    assert badge.title == "Insignia de prueba"
+    assert Badge.query.count() == 1
+
+
+def test_badge_escapes_xss_when_displaying_content(
+    authenticated_client,
+    database
+):
+    """
+    Comprueba que los datos de una insignia se almacenan
+    sin modificar, pero se muestran escapados en HTML.
+    """
+
+    payload = "<script>alert(1)</script>"
+
+    csrf_token = get_csrf_token(
+        authenticated_client,
+        "/admin/badges/new"
+    )
+
+    response = authenticated_client.post(
+        "/admin/badges/new",
+        data={
+            "csrf_token": csrf_token,
+            "title": payload,
+            "issuer": "Coursera",
+            "category": payload,
+            "submit": "Guardar"
+        }
+    )
+
+    badge = Badge.query.filter_by(
+        title=payload
+    ).first()
+
+    assert response.status_code == 302
+    assert badge is not None
+    assert badge.title == payload
+    assert badge.category == payload
+
+    public_response = authenticated_client.get("/badges")
+    admin_response = authenticated_client.get("/admin/badges")
+
+    escaped_payload = (
+        "&lt;script&gt;alert(1)&lt;/script&gt;"
+    )
+
+    for page_response in (
+        public_response,
+        admin_response
+    ):
+        html = page_response.get_data(as_text=True)
+
+        assert page_response.status_code == 200
+        assert escaped_payload in html
+        assert payload not in html
+
+
+# ============================================================
+# ERRORES EN LAS OPERACIONES DE INSIGNIAS
+# ============================================================
+
+def test_create_badge_handles_database_error(
+    authenticated_client,
+    database,
+    monkeypatch
+):
+    """
+    Comprueba que un error al crear una insignia
+    provoca una reversión de la transacción.
+    """
+
+    csrf_token = get_csrf_token(
+        authenticated_client,
+        "/admin/badges/new"
+    )
+
+    force_commit_failure(monkeypatch, database)
+
+    response = authenticated_client.post(
+        "/admin/badges/new",
+        data={
+            "csrf_token": csrf_token,
+            "title": "Insignia de prueba",
+            "issuer": "Coursera",
+            "platform": "Coursera",
+            "category": "Programación",
+            "submit": "Guardar"
+        }
+    )
+
+    assert response.status_code == 200
+    assert Badge.query.count() == 0
+
+
+def test_edit_badge_handles_database_error(
+    authenticated_client,
+    database,
+    monkeypatch,
+    sample_badge
+):
+    """
+    Comprueba que un error al editar una insignia
+    provoca una reversión de la transacción.
+    """
+
+    url = f"/admin/badges/{sample_badge}/edit"
+
+    csrf_token = get_csrf_token(
+        authenticated_client,
+        url
+    )
+
+    force_commit_failure(monkeypatch, database)
+
+    response = authenticated_client.post(
+        url,
+        data={
+            "csrf_token": csrf_token,
+            "title": "Insignia modificada",
+            "issuer": "IBM",
+            "platform": "Coursera",
+            "category": "Programación",
+            "submit": "Guardar"
+        }
+    )
+
+    assert response.status_code == 200
+
+    database.session.expire_all()
+    badge = database.session.get(Badge, sample_badge)
+
+    assert badge is not None
+    assert badge.title == "Insignia de prueba"
+    assert badge.issuer == "Entidad de prueba"
+
+
+def test_delete_badge_handles_database_error(
+    authenticated_client,
+    database,
+    monkeypatch,
+    sample_badge
+):
+    """
+    Comprueba que un error al eliminar una insignia
+    provoca una reversión de la transacción.
+    """
+
+    csrf_token = get_csrf_token(
+        authenticated_client,
+        "/admin/badges/new"
+    )
+
+    force_commit_failure(monkeypatch, database)
+
+    response = authenticated_client.post(
+        f"/admin/badges/{sample_badge}/delete",
+        data={
+            "csrf_token": csrf_token
+        }
+    )
+
+    assert response.status_code == 302
+
+    database.session.expire_all()
+    badge = database.session.get(Badge, sample_badge)
+
+    assert badge is not None
+    assert badge.title == "Insignia de prueba"

@@ -51,6 +51,29 @@ def valid_contact_data(csrf_token):
     }
 
 
+def force_commit_failure(monkeypatch, database):
+    """
+    Simula un error al confirmar una transacción
+    en la base de datos.
+    """
+
+    session = database.session()
+
+    def fail_commit():
+        raise RuntimeError("Error simulado al guardar.")
+
+    monkeypatch.setattr(session, "commit", fail_commit)
+
+
+# ============================================================
+# REPRESENTACIÓN DE MENSAJES
+# ============================================================
+
+def test_message_repr():
+    message = Message(id=1, subject="Consulta")
+    assert repr(message) == "<Message 1: Consulta>"
+
+
 # ============================================================
 # VISUALIZACIÓN DEL FORMULARIO
 # ============================================================
@@ -76,6 +99,10 @@ def test_contact_page_does_not_consume_rate_limit(client):
         response = client.get("/contact")
         assert response.status_code == 200
 
+
+# ============================================================
+# REPRESENTACIÓN DE MENSAJES
+# ============================================================
 
 # ============================================================
 # VALIDACIÓN DEL FORMULARIO
@@ -620,3 +647,142 @@ def test_email_service_escapes_html_content(
 
     assert "&lt;script&gt;alert(1)&lt;/script&gt;" in html
     assert malicious_script not in html
+
+
+def test_email_service_handles_resend_exception(
+    app,
+    monkeypatch
+):
+    """
+    Comprueba que el servicio devuelve False cuando
+    Resend produce una excepción durante el envío.
+    """
+
+    from types import SimpleNamespace
+
+    def fail_resend_send(params):
+        raise RuntimeError("Error simulado de Resend.")
+
+    with app.app_context():
+        app.config["RESEND_API_KEY"] = "test-api-key"
+        app.config["RESEND_SENDER"] = "test@example.com"
+        app.config["CONTACT_EMAIL"] = "recipient@example.com"
+
+        monkeypatch.setattr(
+            email_service.resend.Emails,
+            "send",
+            fail_resend_send
+        )
+
+        message = SimpleNamespace(
+            name="Usuario de prueba",
+            email="usuario@example.com",
+            subject="Prueba de error",
+            message="Mensaje de prueba."
+        )
+
+        result = email_service.send_contact_notification(
+            message
+        )
+
+    assert result is False
+
+
+# ============================================================
+# ERRORES EN LAS OPERACIONES DEL FORMULARIO
+# ============================================================
+
+def test_contact_handles_database_save_error(
+    client,
+    database,
+    monkeypatch
+):
+    """
+    Comprueba que un error al guardar un mensaje
+    de contacto provoca una reversión de la transacción.
+    """
+
+    csrf_token = get_csrf_token(client, "/contact")
+
+    force_commit_failure(monkeypatch, database)
+
+    response = client.post(
+        "/contact",
+        data={
+            "csrf_token": csrf_token,
+            "name": "Usuario de prueba",
+            "email": "usuario@example.com",
+            "subject": "Consulta de prueba",
+            "message": "Este es un mensaje de prueba.",
+            "submit": "Enviar"
+        }
+    )
+
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/contact")
+    assert Message.query.count() == 0
+
+
+def test_contact_handles_email_status_update_error(
+    client,
+    database,
+    monkeypatch
+):
+    """
+    Comprueba que, si falla la actualización del estado
+    del correo, el mensaje original permanece guardado.
+    """
+
+    csrf_token = get_csrf_token(client, "/contact")
+
+    session = database.session()
+    original_commit = session.commit
+    commit_calls = 0
+
+    def fail_second_commit():
+        nonlocal commit_calls
+
+        commit_calls += 1
+
+        if commit_calls == 2:
+            raise RuntimeError(
+                "Error simulado al actualizar el correo."
+            )
+
+        return original_commit()
+
+    monkeypatch.setattr(
+        session,
+        "commit",
+        fail_second_commit
+    )
+
+    monkeypatch.setattr(
+        "app.routes.main.send_contact_notification",
+        lambda message: True
+    )
+
+    response = client.post(
+        "/contact",
+        data={
+            "csrf_token": csrf_token,
+            "name": "Usuario de prueba",
+            "email": "usuario@example.com",
+            "subject": "Consulta de prueba",
+            "message": "Este es un mensaje de prueba.",
+            "submit": "Enviar"
+        }
+    )
+
+    assert response.status_code == 302
+    assert commit_calls == 2
+
+    saved_message = Message.query.filter_by(
+        email="usuario@example.com"
+    ).first()
+
+    assert saved_message is not None
+    assert saved_message.name == "Usuario de prueba"
+    assert saved_message.subject == "Consulta de prueba"
+    assert saved_message.message == "Este es un mensaje de prueba."
+    assert saved_message.email_status == "pending"

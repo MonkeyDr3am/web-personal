@@ -10,7 +10,9 @@
     <div class="admin-section-header">
         <div>
             <h1>Detalle del mensaje</h1>
-            <p>Consulta la información y el contenido del mensaje recibido.</p>
+            <p>
+                Consulta la información y el contenido del mensaje recibido.
+            </p>
         </div>
     </div>
 
@@ -58,6 +60,83 @@
                 <span>{{ message.email_status }}</span>
             </div>
 
+            <div class="admin-message-metadata-item">
+                <strong>Estado de la consulta</strong>
+
+                {% if message.closed_at %}
+                    <span class="admin-status admin-status-closed">
+                        Cerrada
+                    </span>
+                {% else %}
+                    <span class="admin-status admin-status-open">
+                        Abierta
+                    </span>
+                {% endif %}
+            </div>
+
+            <div class="admin-message-metadata-item">
+                <strong>Fecha de cierre</strong>
+
+                {% if message.closed_at %}
+                    <span>
+                        {{ message.closed_at.strftime("%d/%m/%Y a las %H:%M") }}
+                    </span>
+                {% else %}
+                    <span class="admin-text-muted">
+                        Todavía no se ha cerrado.
+                    </span>
+                {% endif %}
+            </div>
+
+            <div class="admin-message-metadata-item">
+                <strong>Conservación del mensaje</strong>
+
+                {% if retention_info.status == "open" %}
+
+                    <span class="admin-status admin-status-open">
+                        Plazo sin iniciar
+                    </span>
+
+                    <small>
+                        El plazo de tres meses comenzará cuando cierres la consulta.
+                    </small>
+
+                {% elif retention_info.status == "active" %}
+
+                    <span class="admin-status admin-status-active">
+                        Dentro del plazo
+                    </span>
+
+                    <small>
+                        Fecha límite:
+                        {{ retention_info.deadline.strftime("%d/%m/%Y") }}
+                    </small>
+
+                {% elif retention_info.status == "expiring" %}
+
+                    <span class="admin-status admin-status-expiring">
+                        Próximo a caducar
+                    </span>
+
+                    <small>
+                        Fecha límite:
+                        {{ retention_info.deadline.strftime("%d/%m/%Y") }}
+                    </small>
+
+                {% elif retention_info.status == "expired" %}
+
+                    <span class="admin-status admin-status-expired">
+                        Plazo cumplido
+                    </span>
+
+                    <small>
+                        Fecha de vencimiento:
+                        {{ retention_info.deadline.strftime("%d/%m/%Y") }}
+                    </small>
+
+                {% endif %}
+            </div>
+
         </div>
 
         <div class="admin-message-content">
@@ -72,7 +151,11 @@
                 method="POST"
                 action="{{ url_for('admin.toggle_message_read', message_id=message.id) }}"
             >
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
 
                 {% if message.is_read %}
                     <button type="submit" class="admin-button">
@@ -83,6 +166,53 @@
                         Marcar como leído
                     </button>
                 {% endif %}
+            </form>
+
+            <form
+                method="POST"
+                action="{{ url_for('admin.toggle_message_closed', message_id=message.id) }}"
+                onsubmit="return confirm('{% if message.closed_at %}¿Quieres reabrir esta consulta? Se reiniciará el plazo de conservación cuando vuelvas a cerrarla.{% else %}¿Quieres cerrar esta consulta? Comenzará el plazo de conservación de tres meses.{% endif %}');"
+            >
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                {% if message.closed_at %}
+                    <button
+                        type="submit"
+                        class="admin-button admin-button-secondary"
+                    >
+                        Reabrir consulta
+                    </button>
+                {% else %}
+                    <button
+                        type="submit"
+                        class="admin-button"
+                    >
+                        Cerrar consulta
+                    </button>
+                {% endif %}
+            </form>
+
+            <form
+                method="POST"
+                action="{{ url_for('admin.delete_message', message_id=message.id) }}"
+                onsubmit="return confirm('¿Estás seguro de que quieres eliminar este mensaje? Esta acción no se puede deshacer.');"
+            >
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <button
+                    type="submit"
+                    class="admin-button admin-button-danger"
+                >
+                    Eliminar mensaje
+                </button>
             </form>
 
             <a

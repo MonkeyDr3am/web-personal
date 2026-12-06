@@ -46,11 +46,16 @@ class Config:
     REMEMBER_COOKIE_SAMESITE = "Lax"
 
     # Configuración de Flask-Limiter.
-    RATELIMIT_HEADERS_ENABLED = True
+    RATELIMIT_HEADERS_ENABLED = False
     RATELIMIT_STORAGE_URI = os.getenv(
         "RATELIMIT_STORAGE_URI",
         "memory://"
     )
+
+    # Confiar en X-Real-IP únicamente detrás de un proxy de confianza.
+    TRUST_X_REAL_IP = os.getenv(
+        "TRUST_X_REAL_IP", "False"
+    ).lower() == "true"
 
 
 class TestingConfig(Config):
@@ -78,3 +83,6 @@ class TestingConfig(Config):
     # No activar cookies seguras en el entorno de pruebas.
     SESSION_COOKIE_SECURE = False
     REMEMBER_COOKIE_SECURE = False
+
+    # No confiar en X-Real-IP durante las pruebas
+    TRUST_X_REAL_IP = False

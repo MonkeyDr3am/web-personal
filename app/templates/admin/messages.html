@@ -17,6 +17,49 @@
         </div>
     </div>
 
+    {% if expired_messages_count > 0 %}
+
+        <div class="admin-expired-messages-notice">
+
+            <div>
+                <strong>
+                    Hay {{ expired_messages_count }}
+                    {% if expired_messages_count == 1 %}
+                        mensaje cuyo plazo de conservación ha terminado.
+                    {% else %}
+                        mensajes cuyo plazo de conservación ha terminado.
+                    {% endif %}
+                </strong>
+
+                <p>
+                    Puedes revisar estos mensajes y eliminarlos
+                    cuando lo consideres oportuno.
+                </p>
+            </div>
+
+            <form
+                method="POST"
+                action="{{ url_for('admin.delete_expired_messages') }}"
+                onsubmit="return confirm('¿Estás seguro de que quieres eliminar los {{ expired_messages_count }} mensajes cuyo plazo de conservación ha terminado? Esta acción no se puede deshacer.');"
+            >
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <button
+                    type="submit"
+                    class="admin-button admin-button-danger"
+                >
+                    Eliminar mensajes caducados
+                </button>
+            </form>
+
+        </div>
+
+    {% endif %}
+
     {% if messages %}
 
         <div class="admin-table-container">
@@ -25,10 +68,13 @@
 
                 <thead>
                     <tr>
-                        <th>Estado</th>
+                        <th>Lectura</th>
+                        <th>Consulta</th>
+                        <th>Fecha de cierre</th>
                         <th>Remitente</th>
                         <th>Asunto</th>
-                        <th>Fecha</th>
+                        <th>Fecha de recepción</th>
+                        <th>Conservación</th>
                         <th>Estado del correo</th>
                         <th>Acciones</th>
                     </tr>
@@ -37,7 +83,10 @@
                 <tbody>
 
                     {% for message in messages %}
-                        <tr>
+
+                        {% set retention = message_retention[message.id] %}
+
+                        <tr class="admin-message-row admin-message-row-{{ retention.status }}">
 
                             <td>
                                 {% if message.is_read %}
@@ -52,6 +101,26 @@
                             </td>
 
                             <td>
+                                {% if message.closed_at %}
+                                    <span class="admin-status admin-status-closed">
+                                        Cerrada
+                                    </span>
+                                {% else %}
+                                    <span class="admin-status admin-status-open">
+                                        Abierta
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if message.closed_at %}
+                                    {{ message.closed_at.strftime("%d/%m/%Y %H:%M") }}
+                                {% else %}
+                                    <span class="admin-text-muted">—</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
                                 <strong>{{ message.name }}</strong>
                                 <br>
                                 <small>{{ message.email }}</small>
@@ -61,6 +130,46 @@
 
                             <td>
                                 {{ message.created_at.strftime("%d/%m/%Y %H:%M") }}
+                            </td>
+
+                            <td>
+                                {% if retention.status == "open" %}
+
+                                    <span class="admin-status admin-status-open">
+                                        Sin iniciar
+                                    </span>
+
+                                {% elif retention.status == "active" %}
+
+                                    <span class="admin-status admin-status-active">
+                                        Dentro del plazo
+                                    </span>
+
+                                    <small class="admin-retention-date">
+                                        Hasta {{ retention.deadline.strftime("%d/%m/%Y") }}
+                                    </small>
+
+                                {% elif retention.status == "expiring" %}
+
+                                    <span class="admin-status admin-status-expiring">
+                                        Próximo a caducar
+                                    </span>
+
+                                    <small class="admin-retention-date">
+                                        Hasta {{ retention.deadline.strftime("%d/%m/%Y") }}
+                                    </small>
+
+                                {% elif retention.status == "expired" %}
+
+                                    <span class="admin-status admin-status-expired">
+                                        Plazo cumplido
+                                    </span>
+
+                                    <small class="admin-retention-date">
+                                        Venció el {{ retention.deadline.strftime("%d/%m/%Y") }}
+                                    </small>
+
+                                {% endif %}
                             </td>
 
                             <td>

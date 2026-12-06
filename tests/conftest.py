@@ -87,3 +87,34 @@ def authenticated_client(client, admin_user):
         session["_fresh"] = True
 
     return client
+
+
+@pytest.fixture
+def frozen_time(monkeypatch):
+    """
+    Congela el reloj del módulo de administración
+    en una fecha fija para las pruebas.
+    """
+
+    from datetime import datetime, timezone
+
+    fixed_datetime = datetime(
+        2026, 12, 6, 12, 0,
+        tzinfo=timezone.utc
+    )
+
+    class FrozenDateTime(datetime):
+
+        @classmethod
+        def now(cls, tz=None):
+            if tz is None:
+                return fixed_datetime.replace(tzinfo=None)
+
+            return fixed_datetime.astimezone(tz)
+
+    monkeypatch.setattr(
+        "app.routes.admin.datetime",
+        FrozenDateTime
+    )
+
+    return fixed_datetime

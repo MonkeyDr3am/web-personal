@@ -3,6 +3,9 @@
 Formulario para crear y editar proyectos.
 """
 
+import re
+from pathlib import PurePosixPath
+
 from flask_wtf import FlaskForm
 from wtforms import (
     BooleanField,
@@ -14,10 +17,63 @@ from wtforms.validators import (
     DataRequired,
     Length,
     Optional,
-    URL
+    URL,
+    ValidationError
 )
 
 from app.forms.filters import strip_filter
+
+
+def validate_project_image(form, field):
+    """
+    Comprueba que la imagen sea una ruta relativa válida
+    dentro de app/static/img/projects/.
+    """
+
+    value = field.data
+
+    # El campo es opcional.
+    if not value:
+        return
+
+    prefix = "img/projects/"
+
+    if not value.startswith(prefix) or "\\" in value:
+        raise ValidationError(
+            "La imagen debe ser una ruta relativa dentro de img/projects/."
+        )
+
+    filename = value[len(prefix):]
+
+    # Solo se permite un nombre de archivo, sin subdirectorios
+    # ni segmentos que puedan modificar la ruta.
+    if (
+        not filename
+        or "/" in filename
+        or filename in {".", ".."}
+        or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", filename)
+    ):
+        raise ValidationError(
+            "Introduce una ruta de imagen válida dentro de img/projects/."
+        )
+
+    # Comprobamos que el archivo tenga una extensión de imagen admitida.
+    allowed_extensions = {
+        ".png",
+        ".jpg",
+        ".jpeg",
+        ".webp",
+        ".gif",
+        ".avif"
+    }
+
+    extension = PurePosixPath(filename).suffix.lower()
+
+    if extension not in allowed_extensions:
+        raise ValidationError(
+            "La imagen debe tener un formato válido: "
+            "PNG, JPG, JPEG, WEBP, GIF o AVIF."
+        )
 
 
 class ProjectForm(FlaskForm):
@@ -56,7 +112,10 @@ class ProjectForm(FlaskForm):
         validators=[
             Optional(),
             Length(max=500),
-            URL(message="Introduce una URL válida.")
+            URL(
+                message="Introduce una URL válida.",
+                schemes=["http", "https"]
+            )
         ]
     )
 
@@ -66,7 +125,10 @@ class ProjectForm(FlaskForm):
         validators=[
             Optional(),
             Length(max=500),
-            URL(message="Introduce una URL válida.")
+            URL(
+                message="Introduce una URL válida.",
+                schemes=["http", "https"]
+            )
         ]
     )
 
@@ -75,7 +137,8 @@ class ProjectForm(FlaskForm):
         filters=[strip_filter],
         validators=[
             Optional(),
-            Length(max=255)
+            Length(max=255),
+            validate_project_image
         ]
     )
 

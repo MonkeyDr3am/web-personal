@@ -26,6 +26,13 @@ class Message(db.Model):
         default=lambda: datetime.now(timezone.utc)
     )
 
+    # Fecha de cierre de la consulta.
+    # Si es None, el mensaje continúa abierto.
+    closed_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=True
+    )
+
     # Estado del envío del correo: pending, sent o failed.
     email_status = db.Column(
         db.String(20),

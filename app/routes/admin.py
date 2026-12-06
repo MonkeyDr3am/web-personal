@@ -3,6 +3,8 @@
 Rutas del panel de administración.
 """
 
+import calendar
+from datetime import datetime, timedelta, timezone
 from urllib.parse import urljoin, urlparse
 
 from flask import (
@@ -75,8 +77,87 @@ def update_badge_from_form(badge, form):
     badge.issued_at = form.issued_at.data
 
 
+def normalize_datetime(value):
+    """
+    Normaliza una fecha a UTC.
+
+    SQLite puede devolver fechas sin zona horaria aunque la columna
+    esté declarada con timezone=True. En ese caso, se interpreta
+    que la fecha está expresada en UTC.
+    """
+
+    if value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+
+    return value.astimezone(timezone.utc)
+
+
+def add_calendar_months(value, months):
+    """
+    Suma meses naturales a una fecha.
+
+    Si el día no existe en el mes de destino, utiliza el último día
+    de ese mes. Por ejemplo, del 31 de enero al 30 de abril.
+    """
+
+    month_index = value.month - 1 + months
+
+    year = value.year + month_index // 12
+    month = month_index % 12 + 1
+
+    day = min(
+        value.day,
+        calendar.monthrange(year, month)[1]
+    )
+
+    return value.replace(
+        year=year,
+        month=month,
+        day=day
+    )
+
+
+def get_message_retention_info(closed_at, now=None):
+    """
+    Calcula el estado de conservación de un mensaje.
+
+    Estados posibles:
+    - open: la consulta sigue abierta.
+    - active: está dentro del plazo de conservación.
+    - expiring: faltan 15 días o menos para cumplir el plazo.
+    - expired: ya han transcurrido los tres meses.
+    """
+
+    if closed_at is None:
+        return {
+            "status": "open",
+            "deadline": None
+        }
+
+    closed_at = normalize_datetime(closed_at)
+
+    if now is None:
+        now = datetime.now(timezone.utc)
+    else:
+        now = normalize_datetime(now)
+
+    deadline = add_calendar_months(closed_at, 3)
+
+    if now >= deadline:
+        status = "expired"
+    elif deadline - now <= timedelta(days=15):
+        status = "expiring"
+    else:
+        status = "active"
+
+    return {
+        "status": status,
+        "deadline": deadline
+    }
+
+
 @admin_bp.route("/login", methods=["GET", "POST"])
-@limiter.limit("5 per minute")
+@limiter.limit("5 per minute", methods=["POST"])
 def login():
     """Permite al administrador iniciar sesión."""
 
@@ -86,7 +167,7 @@ def login():
     form = LoginForm()
 
     if form.validate_on_submit():
-        username = form.username.data.strip()
+        username = form.username.data
 
         user = User.query.filter_by(
             username=username,
@@ -416,9 +497,29 @@ def messages():
         Message.created_at.desc()
     ).all()
 
+    now = datetime.now(timezone.utc)
+
+    # Calcula el estado de conservación de cada mensaje.
+    message_retention = {
+        message.id: get_message_retention_info(
+            message.closed_at,
+            now
+        )
+        for message in messages_list
+    }
+
+    # Cuenta los mensajes cuyo plazo de conservación ha terminado.
+    expired_messages_count = sum(
+        1
+        for info in message_retention.values()
+        if info["status"] == "expired"
+    )
+
     return render_template(
         "admin/messages.html",
-        messages=messages_list
+        messages=messages_list,
+        message_retention=message_retention,
+        expired_messages_count=expired_messages_count
     )
 
 
@@ -429,9 +530,14 @@ def view_message(message_id):
 
     message = db.get_or_404(Message, message_id)
 
+    retention_info = get_message_retention_info(
+        message.closed_at
+    )
+
     return render_template(
         "admin/message_detail.html",
-        message=message
+        message=message,
+        retention_info=retention_info
     )
 
 
@@ -478,12 +584,116 @@ def toggle_message_read(message_id):
 
 
 @admin_bp.route(
+    "/messages/<int:message_id>/toggle-closed",
+    methods=["POST"]
+)
+@login_required
+def toggle_message_closed(message_id):
+    """Cierra o reabre la consulta asociada a un mensaje."""
+
+    message = db.get_or_404(Message, message_id)
+
+    try:
+        if message.closed_at is None:
+            message.closed_at = datetime.now(timezone.utc)
+            success_message = "La consulta se ha cerrado correctamente."
+        else:
+            message.closed_at = None
+            success_message = "La consulta se ha reabierto correctamente."
+
+        db.session.commit()
+
+        flash(success_message, "success")
+
+    except Exception:
+        db.session.rollback()
+
+        current_app.logger.exception(
+            "No se pudo cambiar el estado de cierre del mensaje."
+        )
+
+        flash(
+            "Se ha producido un error al cambiar el estado de la consulta.",
+            "danger"
+        )
+
+    return redirect(
+        url_for("admin.view_message", message_id=message.id)
+    )
+
+
+@admin_bp.route(
+    "/messages/delete-expired",
+    methods=["POST"]
+)
+@login_required
+def delete_expired_messages():
+    """
+    Elimina manualmente los mensajes cuyo plazo de conservación
+    de tres meses ha terminado.
+
+    Las consultas abiertas nunca se incluyen en esta eliminación.
+    """
+
+    now = datetime.now(timezone.utc)
+
+    try:
+        # Solo se consultan mensajes que tienen fecha de cierre.
+        closed_messages = Message.query.filter(
+            Message.closed_at.is_not(None)
+        ).all()
+
+        expired_messages = [
+            message
+            for message in closed_messages
+            if get_message_retention_info(
+                message.closed_at,
+                now
+            )["status"] == "expired"
+        ]
+
+        if not expired_messages:
+            flash(
+                "No hay mensajes cuyo plazo de conservación haya terminado.",
+                "info"
+            )
+
+            return redirect(url_for("admin.messages"))
+
+        deleted_count = len(expired_messages)
+
+        for message in expired_messages:
+            db.session.delete(message)
+
+        db.session.commit()
+
+        flash(
+            f"Se han eliminado {deleted_count} mensajes caducados correctamente.",
+            "success"
+        )
+
+    except Exception:
+        db.session.rollback()
+
+        current_app.logger.exception(
+            "No se pudieron eliminar los mensajes caducados."
+        )
+
+        flash(
+            "Se ha producido un error al eliminar los mensajes caducados.",
+            "danger"
+        )
+
+    return redirect(url_for("admin.messages"))
+
+
+@admin_bp.route(
     "/messages/<int:message_id>/delete",
     methods=["POST"]
 )
 @login_required
 def delete_message(message_id):
-    """Elimina un mensaje recibido."""
+    """Elimina individualmente un mensaje recibido."""
 
     message = db.get_or_404(Message, message_id)
 

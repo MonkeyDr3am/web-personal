@@ -59,7 +59,10 @@ class BadgeForm(FlaskForm):
         validators=[
             Optional(),
             Length(max=500),
-            URL(message="Introduce una URL válida.")
+            URL(
+                message="Introduce una URL válida.",
+                schemes=["http", "https"]
+            )
         ]
     )
 
@@ -69,7 +72,10 @@ class BadgeForm(FlaskForm):
         validators=[
             Optional(),
             Length(max=500),
-            URL(message="Introduce una URL válida.")
+            URL(
+                message="Introduce una URL válida.",
+                schemes=["http", "https"]
+            )
         ]
     )
 

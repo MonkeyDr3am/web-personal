@@ -47,7 +47,7 @@ def sample_project(database):
         technologies=["Python", "Flask"],
         github_url="https://github.com/example/project",
         demo_url="https://example.com",
-        image="projects/example.png",
+        image="img/projects/example.png",
         category="Desarrollo web",
         featured=False
     )
@@ -56,6 +56,20 @@ def sample_project(database):
     database.session.commit()
 
     return project.id
+
+
+def force_commit_failure(monkeypatch, database):
+    """
+    Simula un error al confirmar una transacción
+    en la base de datos.
+    """
+
+    session = database.session()
+
+    def fail_commit():
+        raise RuntimeError("Error simulado al guardar.")
+
+    monkeypatch.setattr(session, "commit", fail_commit)
 
 
 # ============================================================
@@ -182,6 +196,15 @@ def test_authenticated_admin_can_access_new_project_form(
 
 
 # ============================================================
+# REPRESENTACIÓN DE PROJECTOS
+# ============================================================
+
+def test_project_repr():
+    project = Project(title="Portfolio")
+    assert repr(project) == "<Project Portfolio>"
+
+
+# ============================================================
 # CREACIÓN DE PROYECTOS
 # ============================================================
 
@@ -208,7 +231,7 @@ def test_create_project_saves_data_correctly(
             "technologies": "Python, Flask, SQLAlchemy",
             "github_url": "https://github.com/example/new-project",
             "demo_url": "https://example.com",
-            "image": "projects/new-project.png",
+            "image": "img/projects/new-project.png",
             "category": "Desarrollo web",
             "featured": "y",
             "submit": "Guardar"
@@ -231,7 +254,7 @@ def test_create_project_saves_data_correctly(
         "https://github.com/example/new-project"
     )
     assert project.demo_url == "https://example.com"
-    assert project.image == "projects/new-project.png"
+    assert project.image == "img/projects/new-project.png"
     assert project.category == "Desarrollo web"
     assert project.featured is True
 
@@ -388,7 +411,7 @@ def test_edit_project_updates_data_correctly(
             "technologies": "Python, Django, PostgreSQL",
             "github_url": "https://github.com/example/updated",
             "demo_url": "https://updated.example.com",
-            "image": "projects/updated.png",
+            "image": "img/projects/updated.png",
             "category": "Backend",
             "featured": "y",
             "submit": "Guardar"
@@ -413,7 +436,7 @@ def test_edit_project_updates_data_correctly(
         "https://github.com/example/updated"
     )
     assert project.demo_url == "https://updated.example.com"
-    assert project.image == "projects/updated.png"
+    assert project.image == "img/projects/updated.png"
     assert project.category == "Backend"
     assert project.featured is True
 
@@ -530,3 +553,348 @@ def test_nonexistent_project_returns_404(
         response = authenticated_client.get(route)
 
     assert response.status_code == 404
+
+
+# ============================================================
+# VALIDACIÓN DE SEGURIDAD
+# ============================================================
+
+def test_validate_project_image_accepts_relative_path():
+
+    from types import SimpleNamespace
+
+    from app.forms.project import validate_project_image
+
+    field = SimpleNamespace(data="img/projects/proyecto.png")
+
+    validate_project_image(None, field)
+
+
+def test_validate_project_image_accepts_empty_value():
+    from types import SimpleNamespace
+
+    from app.forms.project import validate_project_image
+
+    field = SimpleNamespace(data="")
+
+    validate_project_image(None, field)
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("github_url", "javascript:alert(1)"),
+        ("github_url", "data:text/html,test"),
+        ("demo_url", "javascript:alert(1)"),
+        ("demo_url", "data:text/html,test")
+    ]
+)
+def test_create_project_rejects_dangerous_url_schemes(
+    authenticated_client,
+    database,
+    field,
+    value
+):
+    """
+    Comprueba que las URL de proyectos solo admiten
+    los protocolos HTTP y HTTPS.
+    """
+
+    csrf_token = get_csrf_token(
+        authenticated_client,
+        "/admin/projects/new"
+    )
+
+    response = authenticated_client.post(
+        "/admin/projects/new",
+        data={
+            "csrf_token": csrf_token,
+            "title": "Proyecto con URL peligrosa",
+            "description": "Descripción de prueba.",
+            field: value,
+            "submit": "Guardar"
+        }
+    )
+
+    assert response.status_code == 200
+    assert Project.query.count() == 0
+
+
+@pytest.mark.parametrize(
+    "image_path",
+    [
+        "https://example.com/image.png",
+        "http://example.com/image.png",
+        "/img/projects/image.png",
+        "../../config.py",
+        "img/projects/../../config.py",
+        r"img/projects\image.png",
+        "img/projects/image.exe",
+        "img/other/image.png",
+        "projects/image.png"
+    ]
+)
+def test_create_project_rejects_invalid_image_paths(
+    authenticated_client,
+    database,
+    image_path
+):
+    """
+    Comprueba que las imágenes de proyectos deben utilizar
+    rutas relativas válidas dentro de img/projects/.
+    """
+
+    csrf_token = get_csrf_token(
+        authenticated_client,
+        "/admin/projects/new"
+    )
+
+    response = authenticated_client.post(
+        "/admin/projects/new",
+        data={
+            "csrf_token": csrf_token,
+            "title": "Proyecto con imagen incorrecta",
+            "description": "Descripción de prueba.",
+            "image": image_path,
+            "submit": "Guardar"
+        }
+    )
+
+    assert response.status_code == 200
+    assert Project.query.count() == 0
+
+
+@pytest.mark.parametrize(
+    "csrf_token",
+    [
+        None,
+        "token-invalido"
+    ],
+    ids=[
+        "sin-token",
+        "token-invalido"
+    ]
+)
+@pytest.mark.parametrize(
+    "operation",
+    [
+        "create",
+        "edit",
+        "delete"
+    ]
+)
+def test_project_mutations_reject_invalid_csrf(
+    authenticated_client,
+    database,
+    sample_project,
+    operation,
+    csrf_token
+):
+    """
+    Comprueba que crear, editar y eliminar proyectos
+    rechaza las peticiones sin un token CSRF válido.
+    """
+
+    if operation == "create":
+        url = "/admin/projects/new"
+        data = {
+            "title": "Proyecto no autorizado",
+            "description": "No debería guardarse."
+        }
+
+    elif operation == "edit":
+        url = f"/admin/projects/{sample_project}/edit"
+        data = {
+            "title": "Proyecto modificado",
+            "description": "No debería modificarse."
+        }
+
+    else:
+        url = f"/admin/projects/{sample_project}/delete"
+        data = {}
+
+    if csrf_token is not None:
+        data["csrf_token"] = csrf_token
+
+    response = authenticated_client.post(
+        url,
+        data=data
+    )
+
+    project = database.session.get(
+        Project,
+        sample_project
+    )
+
+    assert response.status_code == 400
+    assert project is not None
+    assert project.title == "Proyecto de prueba"
+    assert Project.query.count() == 1
+
+
+def test_project_escapes_xss_when_displaying_content(
+    authenticated_client,
+    database
+):
+    """
+    Comprueba que los datos de un proyecto se almacenan
+    sin modificar, pero se muestran escapados en HTML.
+    """
+
+    payload = "<script>alert(1)</script>"
+
+    csrf_token = get_csrf_token(
+        authenticated_client,
+        "/admin/projects/new"
+    )
+
+    response = authenticated_client.post(
+        "/admin/projects/new",
+        data={
+            "csrf_token": csrf_token,
+            "title": payload,
+            "description": payload,
+            "submit": "Guardar"
+        }
+    )
+
+    project = Project.query.filter_by(
+        title=payload
+    ).first()
+
+    assert response.status_code == 302
+    assert project is not None
+    assert project.title == payload
+    assert project.description == payload
+
+    public_response = authenticated_client.get("/portfolio")
+    admin_response = authenticated_client.get("/admin/projects")
+
+    escaped_payload = (
+        "&lt;script&gt;alert(1)&lt;/script&gt;"
+    )
+
+    for page_response in (
+        public_response,
+        admin_response
+    ):
+        html = page_response.get_data(as_text=True)
+
+        assert page_response.status_code == 200
+        assert escaped_payload in html
+        assert payload not in html
+
+
+# ============================================================
+# ERRORES EN LAS OPERACIONES DE PROYECTOS
+# ============================================================
+
+def test_create_project_handles_database_error(
+    authenticated_client,
+    database,
+    monkeypatch
+):
+    """
+    Comprueba que un error al crear un proyecto
+    provoca una reversión de la transacción.
+    """
+
+    csrf_token = get_csrf_token(
+        authenticated_client,
+        "/admin/projects/new"
+    )
+
+    force_commit_failure(monkeypatch, database)
+
+    response = authenticated_client.post(
+        "/admin/projects/new",
+        data={
+            "csrf_token": csrf_token,
+            "title": "Proyecto de prueba",
+            "description": "Descripción del proyecto.",
+            "technologies": "Python, Flask",
+            "image": "img/projects/example.png",
+            "category": "Web",
+            "submit": "Guardar"
+        }
+    )
+
+    assert response.status_code == 200
+    assert Project.query.count() == 0
+
+
+def test_edit_project_handles_database_error(
+    authenticated_client,
+    database,
+    monkeypatch,
+    sample_project
+):
+    """
+    Comprueba que un error al editar un proyecto
+    provoca una reversión de la transacción.
+    """
+
+    url = f"/admin/projects/{sample_project}/edit"
+
+    csrf_token = get_csrf_token(
+        authenticated_client,
+        url
+    )
+
+    force_commit_failure(monkeypatch, database)
+
+    response = authenticated_client.post(
+        url,
+        data={
+            "csrf_token": csrf_token,
+            "title": "Proyecto modificado",
+            "description": "Descripción modificada.",
+            "technologies": "Python, Flask",
+            "image": "img/projects/example.png",
+            "category": "Web",
+            "submit": "Guardar"
+        }
+    )
+
+    assert response.status_code == 200
+
+    database.session.expire_all()
+    project = database.session.get(Project, sample_project)
+
+    assert project is not None
+    assert project.title == "Proyecto de prueba"
+    assert project.description == "Descripción del proyecto de prueba."
+
+
+def test_delete_project_handles_database_error(
+    authenticated_client,
+    database,
+    monkeypatch,
+    sample_project
+):
+    """
+    Comprueba que un error al eliminar un proyecto
+    provoca una reversión de la transacción.
+    """
+
+    csrf_token = get_csrf_token(
+        authenticated_client,
+        "/admin/projects/new"
+    )
+
+    force_commit_failure(monkeypatch, database)
+
+    response = authenticated_client.post(
+        f"/admin/projects/{sample_project}/delete",
+        data={
+            "csrf_token": csrf_token
+        }
+    )
+
+    assert response.status_code == 302
+
+    database.session.expire_all()
+    project = database.session.get(Project, sample_project)
+
+    assert project is not None
+    assert project.title == "Proyecto de prueba"

@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}Contacto | Mi espacio digital{% endblock %}
@@ -25,9 +24,16 @@
             {% if messages %}
                 <div class="contact-flashes">
                     {% for category, message in messages %}
-                        <div class="contact-alert contact-alert-{{ category }}">
+
+                        {% set role = "alert" if category in ["danger", "error"] else "status" %}
+
+                        <div
+                            class="contact-alert contact-alert-{{ category }}"
+                            role="{{ role }}"
+                        >
                             {{ message }}
                         </div>
+
                     {% endfor %}
                 </div>
             {% endif %}
@@ -52,61 +58,247 @@
 
                 <div class="contact-form-group">
                     {{ form.name.label }}
-                    {{ form.name(
-                        class="contact-input",
-                        placeholder="Tu nombre",
-                        autocomplete="name"
-                    ) }}
 
-                    {% for error in form.name.errors %}
-                        <span class="contact-form-error">
-                            {{ error }}
-                        </span>
-                    {% endfor %}
+                    {% if form.name.errors %}
+                        {{ form.name(
+                            class="contact-input",
+                            placeholder="Tu nombre",
+                            autocomplete="name",
+                            aria_invalid="true",
+                            aria_describedby=form.name.id ~ "-error"
+                        ) }}
+
+                        <div
+                            id="{{ form.name.id }}-error"
+                            class="contact-form-error"
+                        >
+                            {% for error in form.name.errors %}
+                                <span>{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        {{ form.name(
+                            class="contact-input",
+                            placeholder="Tu nombre",
+                            autocomplete="name"
+                        ) }}
+                    {% endif %}
                 </div>
 
                 <div class="contact-form-group">
                     {{ form.email.label }}
-                    {{ form.email(
-                        class="contact-input",
-                        placeholder="tu@email.com",
-                        autocomplete="email"
-                    ) }}
 
-                    {% for error in form.email.errors %}
-                        <span class="contact-form-error">
-                            {{ error }}
-                        </span>
-                    {% endfor %}
+                    {% if form.email.errors %}
+                        {{ form.email(
+                            class="contact-input",
+                            placeholder="tu@email.com",
+                            autocomplete="email",
+                            aria_invalid="true",
+                            aria_describedby=form.email.id ~ "-error"
+                        ) }}
+
+                        <div
+                            id="{{ form.email.id }}-error"
+                            class="contact-form-error"
+                        >
+                            {% for error in form.email.errors %}
+                                <span>{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        {{ form.email(
+                            class="contact-input",
+                            placeholder="tu@email.com",
+                            autocomplete="email"
+                        ) }}
+                    {% endif %}
                 </div>
 
                 <div class="contact-form-group">
                     {{ form.subject.label }}
-                    {{ form.subject(
-                        class="contact-input",
-                        placeholder="Asunto del mensaje"
-                    ) }}
 
-                    {% for error in form.subject.errors %}
-                        <span class="contact-form-error">
-                            {{ error }}
-                        </span>
-                    {% endfor %}
+                    {% if form.subject.errors %}
+                        {{ form.subject(
+                            class="contact-input",
+                            placeholder="Asunto del mensaje",
+                            aria_invalid="true",
+                            aria_describedby=form.subject.id ~ "-error"
+                        ) }}
+
+                        <div
+                            id="{{ form.subject.id }}-error"
+                            class="contact-form-error"
+                        >
+                            {% for error in form.subject.errors %}
+                                <span>{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        {{ form.subject(
+                            class="contact-input",
+                            placeholder="Asunto del mensaje"
+                        ) }}
+                    {% endif %}
                 </div>
 
                 <div class="contact-form-group">
                     {{ form.message.label }}
-                    {{ form.message(
-                        class="contact-input contact-textarea",
-                        placeholder="Escribe aquí tu mensaje...",
-                        rows="7"
+
+                    {% if form.message.errors %}
+                        {{ form.message(
+                            class="contact-input",
+                            placeholder="Escribe aquí tu mensaje...",
+                            rows="7",
+                            aria_invalid="true",
+                            aria_describedby=form.message.id ~ "-error"
+                        ) }}
+
+                        <div
+                            id="{{ form.message.id }}-error"
+                            class="contact-form-error"
+                        >
+                            {% for error in form.message.errors %}
+                                <span>{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        {{ form.message(
+                            class="contact-input",
+                            placeholder="Escribe aquí tu mensaje...",
+                            rows="7"
+                        ) }}
+                    {% endif %}
+                </div>
+
+                <!-- AVISO SOBRE EL USO DEL FORMULARIO Y DATOS SENSIBLES -->
+                <div class="contact-sensitive-notice">
+
+                    <h3>Información importante antes de enviar tu mensaje</h3>
+
+                    <p>
+                        Este formulario está destinado a consultas,
+                        oportunidades laborales, propuestas de colaboración
+                        profesional y comunicaciones relacionadas con mis
+                        proyectos y actividad profesional.
+                    </p>
+
+                    <p>
+                        Este sitio web es un portfolio personal y no ofrece
+                        servicios de desarrollo web por encargo, contratación
+                        de proyectos freelance ni elaboración de presupuestos.
+                    </p>
+
+                    <p>
+                        Por motivos de privacidad y seguridad, no incluyas
+                        datos personales sensibles ni información confidencial
+                        que no sea necesaria para atender tu consulta.
+                    </p>
+
+                    <p>En particular, evita facilitar:</p>
+
+                    <ul>
+                        <li>Datos bancarios, números de tarjetas o información financiera.</li>
+                        <li>Datos de salud, diagnósticos o informes médicos.</li>
+                        <li>Contraseñas, códigos de acceso o credenciales.</li>
+                        <li>Documentos de identidad y copias de documentación personal.</li>
+                        <li>Otros datos privados que no sean necesarios para tu consulta.</li>
+                    </ul>
+
+                    <p>
+                        Facilita únicamente la información imprescindible
+                        para explicar el motivo de tu contacto.
+                    </p>
+
+                </div>
+
+                <!-- PRIMERA CAPA DE INFORMACIÓN DE PRIVACIDAD -->
+                <div class="contact-privacy-notice">
+
+                    <h3>Información sobre privacidad</h3>
+
+                    <p>
+                        <strong>Responsable:</strong>
+                        {{ site_owner_name }}.
+                    </p>
+
+                    <p>
+                        <strong>Finalidad:</strong>
+                        gestionar y responder tu consulta y mantener
+                        las comunicaciones profesionales relacionadas
+                        con ella.
+                    </p>
+
+                    <p>
+                        <strong>Legitimación:</strong>
+                        interés legítimo del responsable (art. 6.1.f RGPD)
+                        y, cuando corresponda, aplicación de medidas
+                        precontractuales solicitadas por la persona
+                        interesada (art. 6.1.b RGPD).
+                    </p>
+
+                    <p>
+                        <strong>Conservación:</strong>
+                        hasta un máximo ordinario de tres meses naturales
+                        desde el cierre de la consulta, salvo obligación
+                        legal o necesidad de formular, ejercer o defender
+                        reclamaciones.
+                    </p>
+
+                    <p>
+                        <strong>Destinatarios y transferencias:</strong>
+                        proveedores técnicos de alojamiento y correo
+                        electrónico (PythonAnywhere, Resend y Proton Mail).
+                        Algunos tratamientos pueden implicar transferencias
+                        internacionales con las garantías previstas
+                        en la normativa aplicable.
+                    </p>
+
+                    <p>
+                        <strong>Derechos:</strong>
+                        puedes solicitar el acceso, rectificación,
+                        supresión, limitación del tratamiento, oposición
+                        y, cuando proceda, portabilidad, escribiendo a
+                        {{ public_email }}. También puedes reclamar
+                        ante la AEPD.
+                    </p>
+
+                    <p>
+                        <strong>Cookies y tecnologías similares:</strong>
+                        este sitio web utiliza mecanismos de almacenamiento técnico,
+                        como la cookie de sesión y el almacenamiento local para
+                        recordar la preferencia de apariencia visual. Puedes consultar
+                        más información sobre su finalidad y características en la
+                        Política de privacidad.
+                    </p>
+
+                    <p>
+                        Puedes consultar toda la información en nuestra
+                        <a href="{{ url_for('main.privacy') }}">
+                            Política de privacidad
+                        </a>.
+                    </p>
+
+                </div>
+
+                <!-- CASILLA VOLUNTARIA DE LECTURA -->
+                <div class="contact-privacy-checkbox">
+
+                    {{ form.privacy_notice_acknowledged(
+                        id="privacy_notice_acknowledged"
                     ) }}
 
-                    {% for error in form.message.errors %}
-                        <span class="contact-form-error">
-                            {{ error }}
-                        </span>
-                    {% endfor %}
+                    <label for="privacy_notice_acknowledged">
+                        He leído la
+                        <a href="{{ url_for('main.privacy') }}">
+                            Política de privacidad
+                        </a>.
+                    </label>
+
+                    <small>
+                        Esta casilla es voluntaria y no es necesario
+                        marcarla para enviar el formulario.
+                    </small>
+
                 </div>
 
                 <div class="contact-form-actions">

@@ -1,21 +1,13 @@
-
 """
 Formulario público de contacto.
 """
 
 from flask_wtf import FlaskForm
-from wtforms import (
-    StringField,
-    TextAreaField,
-    SubmitField
-)
-from wtforms.validators import (
-    DataRequired,
-    Email,
-    Length
-)
+from wtforms import BooleanField, StringField, SubmitField, TextAreaField
+from wtforms.validators import DataRequired, Email, Length
 
 from app.forms.filters import strip_filter
+from app.forms.validators import reject_control_characters
 
 
 class ContactForm(FlaskForm):
@@ -26,7 +18,8 @@ class ContactForm(FlaskForm):
         filters=[strip_filter],
         validators=[
             DataRequired(message="Introduce tu nombre."),
-            Length(max=100)
+            Length(max=100),
+            reject_control_characters
         ]
     )
 
@@ -36,7 +29,8 @@ class ContactForm(FlaskForm):
         validators=[
             DataRequired(message="Introduce tu correo electrónico."),
             Email(message="Introduce una dirección de correo válida."),
-            Length(max=254)
+            Length(max=254),
+            reject_control_characters
         ]
     )
 
@@ -45,7 +39,8 @@ class ContactForm(FlaskForm):
         filters=[strip_filter],
         validators=[
             DataRequired(message="Introduce el asunto del mensaje."),
-            Length(max=180)
+            Length(max=180),
+            reject_control_characters
         ]
     )
 
@@ -56,6 +51,10 @@ class ContactForm(FlaskForm):
             DataRequired(message="Escribe un mensaje."),
             Length(max=10000)
         ]
+    )
+
+    privacy_notice_acknowledged = BooleanField(
+        "He leído la Política de privacidad."
     )
 
     submit = SubmitField("Enviar mensaje")

@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}Insignias | Mi espacio digital{% endblock %}
@@ -26,12 +25,35 @@
         {% if badges %}
 
             <div class="section-heading">
+
                 <h2>Mis credenciales</h2>
 
                 <p>
                     Formación y conocimientos adquiridos a lo largo
                     de mi trayectoria académica y profesional.
                 </p>
+
+                {% if credly_url %}
+
+                    <a
+                        href="{{ credly_url }}"
+                        class="badges-profile-link"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        Ver mi perfil completo en Credly
+                        <span aria-hidden="true">↗</span>
+                    </a>
+
+                {% else %}
+
+                    <p class="about-code-note">
+                        El perfil público de Credly estará disponible
+                        próximamente.
+                    </p>
+
+                {% endif %}
+
             </div>
 
             <div class="badges-grid">
@@ -40,10 +62,10 @@
 
                     <article class="badge-card">
 
-                        {% if badge.image_url %}
+                        {% if badge.image %}
                             <div class="badge-card-image">
                                 <img
-                                    src="{{ badge.image_url }}"
+                                    src="{{ url_for('static', filename=badge.image) }}"
                                     alt="Insignia de {{ badge.title }}"
                                     loading="lazy"
                                 >

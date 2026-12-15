@@ -1,79 +1,26 @@
-
 """
 Formulario para crear y editar proyectos.
 """
 
-import re
-from pathlib import PurePosixPath
-
 from flask_wtf import FlaskForm
-from wtforms import (
-    BooleanField,
-    StringField,
-    TextAreaField,
-    SubmitField
-)
-from wtforms.validators import (
-    DataRequired,
-    Length,
-    Optional,
-    URL,
-    ValidationError
-)
+from wtforms import BooleanField, StringField, SubmitField, TextAreaField
+from wtforms.validators import URL, DataRequired, Length, Optional
 
 from app.forms.filters import strip_filter
+from app.forms.validators import reject_control_characters, validate_local_image_path
 
 
-def validate_project_image(form, field):
+def validate_project_image(form, field) -> None:
     """
     Comprueba que la imagen sea una ruta relativa válida
     dentro de app/static/img/projects/.
     """
 
-    value = field.data
-
-    # El campo es opcional.
-    if not value:
-        return
-
-    prefix = "img/projects/"
-
-    if not value.startswith(prefix) or "\\" in value:
-        raise ValidationError(
-            "La imagen debe ser una ruta relativa dentro de img/projects/."
-        )
-
-    filename = value[len(prefix):]
-
-    # Solo se permite un nombre de archivo, sin subdirectorios
-    # ni segmentos que puedan modificar la ruta.
-    if (
-        not filename
-        or "/" in filename
-        or filename in {".", ".."}
-        or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", filename)
-    ):
-        raise ValidationError(
-            "Introduce una ruta de imagen válida dentro de img/projects/."
-        )
-
-    # Comprobamos que el archivo tenga una extensión de imagen admitida.
-    allowed_extensions = {
-        ".png",
-        ".jpg",
-        ".jpeg",
-        ".webp",
-        ".gif",
-        ".avif"
-    }
-
-    extension = PurePosixPath(filename).suffix.lower()
-
-    if extension not in allowed_extensions:
-        raise ValidationError(
-            "La imagen debe tener un formato válido: "
-            "PNG, JPG, JPEG, WEBP, GIF o AVIF."
-        )
+    validate_local_image_path(
+        form,
+        field,
+        prefix="img/projects/"
+    )
 
 
 class ProjectForm(FlaskForm):
@@ -84,7 +31,8 @@ class ProjectForm(FlaskForm):
         filters=[strip_filter],
         validators=[
             DataRequired(message="Introduce el título del proyecto."),
-            Length(max=150)
+            Length(max=150),
+            reject_control_characters
         ]
     )
 
@@ -102,7 +50,8 @@ class ProjectForm(FlaskForm):
         description="Separa las tecnologías mediante comas.",
         validators=[
             Optional(),
-            Length(max=500)
+            Length(max=500),
+            reject_control_characters
         ]
     )
 
@@ -112,9 +61,10 @@ class ProjectForm(FlaskForm):
         validators=[
             Optional(),
             Length(max=500),
+            reject_control_characters,
             URL(
                 message="Introduce una URL válida.",
-                schemes=["http", "https"]
+                schemes=["http", "https"]  # pyright: ignore[reportCallIssue]
             )
         ]
     )
@@ -125,9 +75,10 @@ class ProjectForm(FlaskForm):
         validators=[
             Optional(),
             Length(max=500),
+            reject_control_characters,
             URL(
                 message="Introduce una URL válida.",
-                schemes=["http", "https"]
+                schemes=["http", "https"]  # pyright: ignore[reportCallIssue]
             )
         ]
     )
@@ -138,6 +89,7 @@ class ProjectForm(FlaskForm):
         validators=[
             Optional(),
             Length(max=255),
+            reject_control_characters,
             validate_project_image
         ]
     )
@@ -147,7 +99,8 @@ class ProjectForm(FlaskForm):
         filters=[strip_filter],
         validators=[
             Optional(),
-            Length(max=100)
+            Length(max=100),
+            reject_control_characters
         ]
     )
 

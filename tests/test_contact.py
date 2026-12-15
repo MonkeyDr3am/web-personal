@@ -1,4 +1,3 @@
-
 """
 Pruebas del formulario público de contacto y del servicio de correo.
 """
@@ -6,12 +5,14 @@ Pruebas del formulario público de contacto y del servicio de correo.
 import re
 
 import pytest
+from flask.testing import FlaskClient
+from flask_sqlalchemy import SQLAlchemy
 
 from app.models import Message
 from app.services import email as email_service
 
 
-def get_csrf_token(client, url):
+def get_csrf_token(client: FlaskClient, url: str) -> str:
     """
     Obtiene el token CSRF de un formulario HTML.
 
@@ -36,7 +37,7 @@ def get_csrf_token(client, url):
     return match.group(1)
 
 
-def valid_contact_data(csrf_token):
+def valid_contact_data(csrf_token: str) -> dict[str, str | bool]:
     """
     Devuelve un conjunto de datos válidos para el formulario.
     """
@@ -51,7 +52,7 @@ def valid_contact_data(csrf_token):
     }
 
 
-def force_commit_failure(monkeypatch, database):
+def force_commit_failure(monkeypatch: pytest.MonkeyPatch, database: SQLAlchemy) -> None:
     """
     Simula un error al confirmar una transacción
     en la base de datos.
@@ -70,7 +71,10 @@ def force_commit_failure(monkeypatch, database):
 # ============================================================
 
 def test_message_repr():
-    message = Message(id=1, subject="Consulta")
+    """Comprueba la representación textual de Message."""
+
+    message = Message(id=1, subject="Consulta") # pyright: ignore[reportCallIssue]
+
     assert repr(message) == "<Message 1: Consulta>"
 
 
@@ -100,17 +104,41 @@ def test_contact_page_does_not_consume_rate_limit(client):
         assert response.status_code == 200
 
 
-# ============================================================
-# REPRESENTACIÓN DE MENSAJES
-# ============================================================
+def test_contact_privacy_checkbox_is_unchecked_by_default(client):
+    """
+    Comprueba que la casilla de información de privacidad
+    aparece inicialmente desmarcada.
+    """
+
+    response = client.get("/contact")
+
+    assert response.status_code == 200
+
+    html = response.get_data(as_text=True)
+
+    checkbox_match = re.search(
+        r'<input\b(?=[^>]*\bid="privacy_notice_acknowledged")'
+        r'(?=[^>]*\btype="checkbox")[^>]*>',
+        html
+    )
+
+    assert checkbox_match is not None
+
+    checkbox_html = checkbox_match.group(0)
+
+    assert re.search(
+        r'\bchecked(?:\s|=|>)',
+        checkbox_html
+    ) is None
+
 
 # ============================================================
 # VALIDACIÓN DEL FORMULARIO
 # ============================================================
 
+@pytest.mark.usefixtures("database")
 def test_contact_rejects_empty_fields(
     client,
-    database,
     monkeypatch
 ):
     """
@@ -139,9 +167,9 @@ def test_contact_rejects_empty_fields(
     assert Message.query.count() == 0
 
 
+@pytest.mark.usefixtures("database")
 def test_contact_rejects_invalid_email(
     client,
-    database,
     monkeypatch
 ):
     """
@@ -167,6 +195,7 @@ def test_contact_rejects_invalid_email(
     assert Message.query.count() == 0
 
 
+@pytest.mark.usefixtures("database")
 @pytest.mark.parametrize(
     ("field", "value"),
     [
@@ -178,7 +207,6 @@ def test_contact_rejects_invalid_email(
 )
 def test_contact_rejects_fields_exceeding_maximum_length(
     client,
-    database,
     monkeypatch,
     field,
     value
@@ -210,9 +238,9 @@ def test_contact_rejects_fields_exceeding_maximum_length(
 # PROTECCIÓN CSRF
 # ============================================================
 
+@pytest.mark.usefixtures("database")
 def test_contact_rejects_post_without_csrf_token(
     client,
-    database,
     monkeypatch
 ):
     """
@@ -238,9 +266,9 @@ def test_contact_rejects_post_without_csrf_token(
     assert Message.query.count() == 0
 
 
+@pytest.mark.usefixtures("database")
 def test_contact_rejects_invalid_csrf_token(
     client,
-    database,
     monkeypatch
 ):
     """
@@ -271,9 +299,9 @@ def test_contact_rejects_invalid_csrf_token(
 # ALMACENAMIENTO DE MENSAJES
 # ============================================================
 
+@pytest.mark.usefixtures("database")
 def test_contact_saves_message_in_database(
     client,
-    database,
     monkeypatch
 ):
     """
@@ -303,9 +331,9 @@ def test_contact_saves_message_in_database(
     assert saved_message.message == "Este es un mensaje de prueba."
 
 
+@pytest.mark.usefixtures("database")
 def test_contact_strips_whitespace_from_fields(
     client,
-    database,
     monkeypatch
 ):
     """
@@ -346,13 +374,78 @@ def test_contact_strips_whitespace_from_fields(
     assert saved_message.message == "Mensaje de prueba"
 
 
+@pytest.mark.usefixtures("database")
+def test_contact_saves_privacy_acknowledgement_as_false(
+    client,
+    monkeypatch
+):
+    """
+    Comprueba que se guarda False cuando el visitante
+    envía el formulario sin marcar la casilla de privacidad.
+    """
+
+    monkeypatch.setattr(
+        "app.routes.main.send_contact_notification",
+        lambda message: False
+    )
+
+    csrf_token = get_csrf_token(client, "/contact")
+
+    response = client.post(
+        "/contact",
+        data=valid_contact_data(csrf_token)
+    )
+
+    saved_message = Message.query.filter_by(
+        email="usuario@example.com"
+    ).first()
+
+    assert response.status_code == 302
+    assert saved_message is not None
+    assert saved_message.privacy_notice_acknowledged is False
+
+
+@pytest.mark.usefixtures("database")
+def test_contact_saves_privacy_acknowledgement_as_true(
+    client,
+    monkeypatch
+):
+    """
+    Comprueba que se guarda True cuando el visitante
+    marca la casilla de privacidad.
+    """
+
+    monkeypatch.setattr(
+        "app.routes.main.send_contact_notification",
+        lambda message: False
+    )
+
+    csrf_token = get_csrf_token(client, "/contact")
+
+    data = valid_contact_data(csrf_token)
+    data["privacy_notice_acknowledged"] = "y"
+
+    response = client.post(
+        "/contact",
+        data=data
+    )
+
+    saved_message = Message.query.filter_by(
+        email="usuario@example.com"
+    ).first()
+
+    assert response.status_code == 302
+    assert saved_message is not None
+    assert saved_message.privacy_notice_acknowledged is True
+
+
 # ============================================================
 # INTEGRACIÓN CON RESEND
 # ============================================================
 
+@pytest.mark.usefixtures("database")
 def test_contact_marks_email_as_sent(
     client,
-    database,
     monkeypatch
 ):
     """
@@ -360,7 +453,7 @@ def test_contact_marks_email_as_sent(
     cuando el servicio de notificación tiene éxito.
     """
 
-    def fake_send(message):
+    def fake_send(_message):
         return True
 
     monkeypatch.setattr(
@@ -384,9 +477,9 @@ def test_contact_marks_email_as_sent(
     assert saved_message.email_status == "sent"
 
 
+@pytest.mark.usefixtures("database")
 def test_contact_marks_email_as_failed(
     client,
-    database,
     monkeypatch
 ):
     """
@@ -394,7 +487,7 @@ def test_contact_marks_email_as_failed(
     cuando falla el envío de la notificación.
     """
 
-    def fake_send(message):
+    def fake_send(_message):
         return False
 
     monkeypatch.setattr(
@@ -419,9 +512,9 @@ def test_contact_marks_email_as_failed(
     assert Message.query.count() == 1
 
 
+@pytest.mark.usefixtures("database")
 def test_contact_does_not_lose_message_when_email_fails(
     client,
-    database,
     monkeypatch
 ):
     """
@@ -445,14 +538,49 @@ def test_contact_does_not_lose_message_when_email_fails(
     assert Message.query.count() == 1
 
 
+@pytest.mark.usefixtures("database")
+def test_contact_preserves_message_when_email_service_raises(
+    client,
+    monkeypatch
+):
+    """
+    Comprueba que el mensaje se conserva en SQLite
+    cuando ocurre un error inesperado
+    en el envío de la notificación.
+    """
+
+    def fail_send(_message):
+        raise RuntimeError("Error inesperado")
+
+    monkeypatch.setattr(
+        "app.routes.main.send_contact_notification",
+        fail_send
+    )
+
+    csrf_token = get_csrf_token(client, "/contact")
+
+    response = client.post(
+        "/contact",
+        data=valid_contact_data(csrf_token)
+    )
+
+    saved_message = Message.query.filter_by(
+        email="usuario@example.com"
+    ).first()
+
+    assert response.status_code == 302
+    assert saved_message is not None
+    assert saved_message.email_status == "failed"
+
+
 # ============================================================
 # PROTECCIÓN CONTRA XSS
 # ============================================================
 
+@pytest.mark.usefixtures("database")
 def test_contact_escapes_xss_when_displaying_message(
     client,
     authenticated_client,
-    database,
     monkeypatch
 ):
     """
@@ -500,13 +628,57 @@ def test_contact_escapes_xss_when_displaying_message(
     assert malicious_script not in html
 
 
+@pytest.mark.usefixtures("database")
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        # Correo electrónico.
+        ("email", "usuario@example.com\nBcc: atacante@example.com"),
+        ("email", "usuario@example.com\r\nBcc: atacante@example.com"),
+        ("email", "usuario\t@example.com"),
+
+        # Nombre.
+        ("name", "Usuario\nBcc: atacante@example.com"),
+        ("name", "Usuario\r\nBcc: atacante@example.com"),
+        ("name", "Usuario\tde prueba"),
+
+        # Asunto.
+        ("subject", "Consulta\nBcc: atacante@example.com"),
+        ("subject", "Consulta\r\nBcc: atacante@example.com"),
+        ("subject", "Consulta\tcon tabulación")
+    ]
+)
+def test_contact_rejects_control_characters(
+    client,
+    field,
+    value
+):
+    """
+    Comprueba que se rechazan caracteres de control
+    en nombre, correo electrónico y asunto.
+    """
+
+    csrf_token = get_csrf_token(client, "/contact")
+
+    data = valid_contact_data(csrf_token)
+    data[field] = value
+
+    response = client.post(
+        "/contact",
+        data=data
+    )
+
+    assert response.status_code == 200
+    assert Message.query.count() == 0
+
+
 # ============================================================
 # LIMITACIÓN DE PETICIONES
 # ============================================================
 
+@pytest.mark.usefixtures("database")
 def test_contact_rate_limit_allows_five_submissions(
     client,
-    database,
     monkeypatch
 ):
     """
@@ -532,9 +704,9 @@ def test_contact_rate_limit_allows_five_submissions(
     assert Message.query.count() == 5
 
 
+@pytest.mark.usefixtures("database")
 def test_contact_rate_limit_blocks_sixth_submission(
     client,
-    database,
     monkeypatch
 ):
     """
@@ -583,13 +755,11 @@ def test_email_service_returns_false_without_configuration(
         app.config["RESEND_SENDER"] = None
         app.config["CONTACT_EMAIL"] = None
 
-        from types import SimpleNamespace
-
-        message = SimpleNamespace(
-            name="Usuario",
-            email="usuario@example.com",
-            subject="Prueba",
-            message="Mensaje de prueba"
+        message = Message(
+            name="Usuario de prueba", # pyright: ignore[reportCallIssue]
+            email="usuario@example.com", # pyright: ignore[reportCallIssue]
+            subject="Prueba de error", # pyright: ignore[reportCallIssue]
+            message="Mensaje de prueba." # pyright: ignore[reportCallIssue]
         )
 
         result = email_service.send_contact_notification(
@@ -607,8 +777,6 @@ def test_email_service_escapes_html_content(
     Comprueba que el contenido HTML se escapa
     antes de enviarse mediante Resend.
     """
-
-    from types import SimpleNamespace
 
     captured_params = {}
 
@@ -629,11 +797,11 @@ def test_email_service_escapes_html_content(
 
         malicious_script = "<script>alert(1)</script>"
 
-        message = SimpleNamespace(
-            name=malicious_script,
-            email="usuario@example.com",
-            subject=malicious_script,
-            message=malicious_script
+        message = Message(
+            name=malicious_script, # pyright: ignore[reportCallIssue]
+            email="usuario@example.com", # pyright: ignore[reportCallIssue]
+            subject=malicious_script, # pyright: ignore[reportCallIssue]
+            message=malicious_script # pyright: ignore[reportCallIssue]
         )
 
         result = email_service.send_contact_notification(
@@ -658,9 +826,7 @@ def test_email_service_handles_resend_exception(
     Resend produce una excepción durante el envío.
     """
 
-    from types import SimpleNamespace
-
-    def fail_resend_send(params):
+    def fail_resend_send(_params):
         raise RuntimeError("Error simulado de Resend.")
 
     with app.app_context():
@@ -674,11 +840,11 @@ def test_email_service_handles_resend_exception(
             fail_resend_send
         )
 
-        message = SimpleNamespace(
-            name="Usuario de prueba",
-            email="usuario@example.com",
-            subject="Prueba de error",
-            message="Mensaje de prueba."
+        message = Message(
+            name="Usuario de prueba", # pyright: ignore[reportCallIssue]
+            email="usuario@example.com", # pyright: ignore[reportCallIssue]
+            subject="Prueba de error", # pyright: ignore[reportCallIssue]
+            message="Mensaje de prueba." # pyright: ignore[reportCallIssue]
         )
 
         result = email_service.send_contact_notification(

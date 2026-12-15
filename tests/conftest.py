@@ -1,9 +1,15 @@
-
 """
 Configuración y fixtures comunes para las pruebas automatizadas.
 """
 
+from collections.abc import Generator
+from datetime import UTC, datetime
+
 import pytest
+from flask import Flask, session
+from flask.testing import FlaskClient, FlaskCliRunner
+from flask_login import login_user
+from flask_sqlalchemy import SQLAlchemy
 
 from app import create_app
 from app.extensions import db
@@ -12,7 +18,7 @@ from config import TestingConfig
 
 
 @pytest.fixture
-def app():
+def app() -> Generator[Flask, None, None]:
     """
     Crea una instancia de la aplicación con configuración de pruebas.
 
@@ -33,7 +39,7 @@ def app():
 
 
 @pytest.fixture
-def client(app):
+def client(app: Flask) -> FlaskClient:
     """
     Proporciona un cliente HTTP para realizar peticiones a Flask.
     """
@@ -42,7 +48,7 @@ def client(app):
 
 
 @pytest.fixture
-def runner(app):
+def runner(app: Flask) -> FlaskCliRunner:
     """
     Proporciona un cliente para probar comandos de Flask.
     """
@@ -51,7 +57,7 @@ def runner(app):
 
 
 @pytest.fixture
-def database(app):
+def database(app: Flask) -> Generator[SQLAlchemy, None, None]:
     """
     Proporciona acceso a SQLAlchemy dentro del contexto de la aplicación.
     """
@@ -61,13 +67,13 @@ def database(app):
 
 
 @pytest.fixture
-def admin_user(app):
+def admin_user(app: Flask) -> int:
     """
     Crea un usuario administrador para las pruebas.
     """
 
     with app.app_context():
-        user = User(username="test_admin", active=True)
+        user = User(username="test_admin", active=True)  # pyright: ignore[reportCallIssue]
         user.set_password("TestPassword123!")
 
         db.session.add(user)
@@ -77,30 +83,42 @@ def admin_user(app):
 
 
 @pytest.fixture
-def authenticated_client(client, admin_user):
+def authenticated_client(app: Flask, client: FlaskClient, admin_user: int) -> FlaskClient:
     """
     Proporciona un cliente con una sesión de administrador iniciada.
     """
 
-    with client.session_transaction() as session:
-        session["_user_id"] = str(admin_user)
-        session["_fresh"] = True
+    # Crear la sesión dentro de un contexto de petición.
+    # Se utiliza el entorno del cliente para que la identificación
+    # de Flask-Login coincida con la de sus peticiones posteriores.
+    with app.test_request_context(
+        environ_overrides=client.environ_base.copy()
+    ):
+        user = db.session.get(User, admin_user)
+
+        assert user is not None
+        assert login_user(user)
+
+        # Guardar los datos generados por Flask-Login.
+        session_data = dict(session)
+
+    # Transferir la sesión al cliente de pruebas.
+    with client.session_transaction() as client_session:
+        client_session.update(session_data)
 
     return client
 
 
 @pytest.fixture
-def frozen_time(monkeypatch):
+def frozen_time(monkeypatch: pytest.MonkeyPatch) -> datetime:
     """
     Congela el reloj del módulo de administración
     en una fecha fija para las pruebas.
     """
 
-    from datetime import datetime, timezone
-
     fixed_datetime = datetime(
         2026, 12, 6, 12, 0,
-        tzinfo=timezone.utc
+        tzinfo=UTC
     )
 
     class FrozenDateTime(datetime):

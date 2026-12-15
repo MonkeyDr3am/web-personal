@@ -1,18 +1,15 @@
-
 """
 Comandos de terminal para administrar la aplicación.
 """
 
 import click
-
-from flask import current_app
-from werkzeug.security import generate_password_hash
+from flask import Flask, current_app
 
 from app.extensions import db
 from app.models import User
 
 
-def register_commands(app):
+def register_commands(app: Flask) -> None:
     """Registra los comandos personalizados de Flask."""
 
     @app.cli.command("create-admin")
@@ -54,10 +51,11 @@ def register_commands(app):
             )
 
         user = User(
-            username=username,
-            password_hash=generate_password_hash(password),
-            active=True
+            username=username, # pyright: ignore[reportCallIssue]
+            active=True # pyright: ignore[reportCallIssue]
         )
+
+        user.set_password(password)
 
         try:
             db.session.add(user)

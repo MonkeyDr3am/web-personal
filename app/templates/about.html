@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}Sobre esta web | Mi espacio digital{% endblock %}
@@ -43,14 +42,14 @@
             <p>
                 También es una oportunidad para poner en práctica los
                 conocimientos adquiridos en desarrollo web, programación,
-                administración de sistemas y seguridad informática.
+                seguridad informática y despliegue de aplicaciones en la nube.
             </p>
 
             <p>
                 Más allá del resultado final, desarrollar esta aplicación
                 me permite aprender trabajando con un proyecto real:
-                desde el diseño de la interfaz hasta la programación
-                del servidor, la gestión de bases de datos y las pruebas
+                desde el diseño de la interfaz hasta la lógica del
+                backend, la gestión de bases de datos y las pruebas
                 de seguridad.
             </p>
         </article>
@@ -84,7 +83,7 @@
                     <p>
                         Framework web utilizado para gestionar las rutas,
                         las peticiones, las plantillas y el funcionamiento
-                        general del servidor.
+                        general de la aplicación.
                     </p>
                 </div>
 
@@ -153,7 +152,7 @@
                 </div>
 
                 <div class="about-architecture-item">
-                    <h3>Servidor y lógica de aplicación</h3>
+                    <h3>Backend y lógica de aplicación</h3>
                     <p>
                         Flask gestiona las rutas públicas y privadas,
                         los formularios, las operaciones y las
@@ -233,16 +232,16 @@
                     </p>
 
                     <div class="about-color-list">
-                        <span style="background-color: #1E1611;"
+                        <span class="about-color-swatch about-color-dark-background"
                               title="Fondo: #1E1611"></span>
 
-                        <span style="background-color: #7B2CBF;"
+                        <span class="about-color-swatch about-color-dark-primary"
                               title="Morado: #7B2CBF"></span>
 
-                        <span style="background-color: #FF6B00;"
+                        <span class="about-color-swatch about-color-dark-accent"
                               title="Naranja: #FF6B00"></span>
 
-                        <span style="background-color: #F4F0EC;"
+                        <span class="about-color-swatch about-color-dark-text"
                               title="Texto: #F4F0EC"></span>
                     </div>
                 </div>
@@ -257,16 +256,16 @@
                     </p>
 
                     <div class="about-color-list">
-                        <span style="background-color: #FAF6F0;"
+                        <span class="about-color-swatch about-color-light-background"
                               title="Fondo: #FAF6F0"></span>
 
-                        <span style="background-color: #3F1B52;"
+                        <span class="about-color-swatch about-color-light-primary"
                               title="Morado: #3F1B52"></span>
 
-                        <span style="background-color: #FF8800;"
+                        <span class="about-color-swatch about-color-light-accent"
                               title="Naranja: #FF8800"></span>
 
-                        <span style="background-color: #1E1611;"
+                        <span class="about-color-swatch about-color-light-text"
                               title="Texto: #1E1611"></span>
                     </div>
                 </div>
@@ -288,22 +287,59 @@
 
             <p>
                 Esta sección muestra la distribución de los lenguajes
-                utilizados en el desarrollo de la aplicación, junto
-                con el número de líneas de código de cada uno.
+                utilizados en el desarrollo de la aplicación, así como
+                el volumen de código y las pruebas automatizadas.
             </p>
 
             {% if code_stats %}
 
-                <div class="about-code-summary">
-                    <span class="about-code-total">
-                        {{ "{:,}".format(total_lines).replace(",", ".") }}
-                    </span>
+                <!-- Resumen general -->
+                <div class="about-code-overview">
 
-                    <span class="about-code-caption">
-                        Líneas de código
-                    </span>
+                    <div class="about-code-summary">
+                        <span class="about-code-total">
+                            {{ "{:,}".format(total_sloc).replace(",", ".") }}
+                        </span>
+
+                        <span class="about-code-caption">
+                            SLOC totales
+                        </span>
+                    </div>
+
+                    <div class="about-code-metrics">
+
+                        <div class="about-code-metric">
+                            <span class="about-code-metric-value">
+                                {{ "{:,}".format(application_sloc).replace(",", ".") }}
+                            </span>
+
+                            <span class="about-code-metric-label">
+                                Código de aplicación
+                            </span>
+                        </div>
+
+                        <div class="about-code-metric">
+                            <span class="about-code-metric-value">
+                                {{ "{:,}".format(total_test_sloc).replace(",", ".") }}
+                            </span>
+
+                            <span class="about-code-metric-label">
+                                Código de pruebas
+                            </span>
+
+                            <span class="about-code-metric-detail">
+                                {{ "%.1f"|format(
+                                    total_test_sloc / total_sloc * 100
+                                    if total_sloc else 0
+                                ) }} % del total
+                            </span>
+                        </div>
+
+                    </div>
+
                 </div>
 
+                <!-- Distribución por lenguajes -->
                 <div class="about-code-list">
 
                     {% for language in code_stats %}
@@ -319,19 +355,47 @@
                             </div>
 
                             <div class="about-code-bar">
-                                <div
-                                    class="about-code-bar-fill"
-                                    style="
-                                        width: {{ language.percentage }}%;
-                                        background-color: {{ language.color }};
-                                    "
-                                ></div>
+                                <svg
+                                    class="about-code-bar-svg"
+                                    viewBox="0 0 100 10"
+                                    preserveAspectRatio="none"
+                                    role="img"
+                                    aria-label="{{ language.name }}: {{ language.percentage }} % del tamaño total del código"
+                                >
+                                    <rect
+                                        class="about-code-bar-track"
+                                        x="0"
+                                        y="0"
+                                        width="100"
+                                        height="10"
+                                        rx="5"
+                                    ></rect>
+
+                                    <rect
+                                        class="about-code-bar-fill"
+                                        x="0"
+                                        y="0"
+                                        width="{{ language.percentage }}"
+                                        height="10"
+                                        rx="5"
+                                        fill="{{ language.color or '#888888' }}"
+                                    ></rect>
+                                </svg>
                             </div>
 
-                            <p>
-                                {{ "{:,}".format(language.lines).replace(",", ".") }}
-                                líneas
-                            </p>
+                            <div class="about-code-details">
+                                <span>
+                                    {{ "{:,}".format(language.sloc).replace(",", ".") }}
+                                    SLOC
+                                </span>
+
+                                {% if language.test_sloc > 0 %}
+                                    <span>
+                                        {{ "{:,}".format(language.test_sloc).replace(",", ".") }}
+                                        de pruebas
+                                    </span>
+                                {% endif %}
+                            </div>
 
                         </div>
 
@@ -339,11 +403,17 @@
 
                 </div>
 
+                <!-- Nota aclaratoria -->
                 <p class="about-code-note">
-                    Los porcentajes representan la proporción del
-                    tamaño del código en bytes, siguiendo el criterio
-                    de clasificación de GitHub Linguist. El número
-                    de líneas se muestra por separado.
+                    SLOC (Source Lines of Code) representa las líneas
+                    de código efectivas, excluyendo las líneas en blanco
+                    y los comentarios. Los porcentajes reflejan la
+                    proporción de bytes de cada lenguaje según GitHub
+                    Linguist, no su proporción de líneas.
+
+                    El código de pruebas está incluido en el total de
+                    SLOC y se muestra por separado para distinguirlo
+                    del código de la aplicación.
                 </p>
 
             {% else %}

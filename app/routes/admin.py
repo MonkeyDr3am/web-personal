@@ -1,35 +1,47 @@
-
 """
 Rutas del panel de administración.
 """
 
 import calendar
-from datetime import datetime, timedelta, timezone
+import secrets
+from datetime import UTC, datetime, timedelta
+from typing import TypedDict
 from urllib.parse import urljoin, urlparse
 
 from flask import (
     Blueprint,
-    abort,
     current_app,
     flash,
     redirect,
     render_template,
     request,
-    url_for
+    url_for,
 )
 from flask_login import current_user, login_required, login_user, logout_user
+from werkzeug.security import check_password_hash, generate_password_hash
 
 from app.extensions import db, limiter
-from app.forms.auth import LoginForm
-from app.forms.project import ProjectForm
-from app.forms.badge import BadgeForm
-from app.models import Project, Badge, Message, User
-
+from app.forms import BadgeForm, LoginForm, ProjectForm
+from app.models import Badge, Message, Project, User
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 
 
-def is_safe_redirect(target):
+# Hash ficticio para evitar diferencias temporales
+# cuando se intenta iniciar sesión con un usuario inexistente.
+DUMMY_PASSWORD_HASH = generate_password_hash(
+    secrets.token_urlsafe(32),
+    method="scrypt:32768:8:1",
+    salt_length=16
+)
+
+
+class MessageRetentionInfo(TypedDict):
+    status: str
+    deadline: datetime | None
+
+
+def is_safe_redirect(target: str | None) -> bool:
     """Comprueba que una redirección apunta al mismo sitio."""
 
     if not target:
@@ -44,11 +56,11 @@ def is_safe_redirect(target):
     )
 
 
-def update_project_from_form(project, form):
+def update_project_from_form(project: Project, form: ProjectForm) -> None:
     """Actualiza los datos de un proyecto a partir del formulario."""
 
-    project.title = form.title.data
-    project.description = form.description.data
+    project.title = form.title.data or ""
+    project.description = form.description.data or ""
 
     project.technologies = [
         technology.strip()
@@ -63,21 +75,21 @@ def update_project_from_form(project, form):
     project.featured = form.featured.data
 
 
-def update_badge_from_form(badge, form):
+def update_badge_from_form(badge: Badge, form: BadgeForm) -> None:
     """Actualiza los datos de una insignia a partir del formulario."""
 
-    badge.title = form.title.data
-    badge.issuer = form.issuer.data
+    badge.title = form.title.data or ""
+    badge.issuer = form.issuer.data or ""
 
     badge.platform = form.platform.data or None
     badge.badge_url = form.badge_url.data or None
-    badge.image_url = form.image_url.data or None
+    badge.image = form.image.data or None
     badge.category = form.category.data or None
 
     badge.issued_at = form.issued_at.data
 
 
-def normalize_datetime(value):
+def normalize_datetime(value: datetime) -> datetime:
     """
     Normaliza una fecha a UTC.
 
@@ -87,12 +99,12 @@ def normalize_datetime(value):
     """
 
     if value.tzinfo is None:
-        return value.replace(tzinfo=timezone.utc)
+        return value.replace(tzinfo=UTC)
 
-    return value.astimezone(timezone.utc)
+    return value.astimezone(UTC)
 
 
-def add_calendar_months(value, months):
+def add_calendar_months(value: datetime, months: int) -> datetime:
     """
     Suma meses naturales a una fecha.
 
@@ -117,7 +129,10 @@ def add_calendar_months(value, months):
     )
 
 
-def get_message_retention_info(closed_at, now=None):
+def get_message_retention_info(
+    closed_at: datetime | None,
+    now: datetime | None = None
+) -> MessageRetentionInfo:
     """
     Calcula el estado de conservación de un mensaje.
 
@@ -137,7 +152,7 @@ def get_message_retention_info(closed_at, now=None):
     closed_at = normalize_datetime(closed_at)
 
     if now is None:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
     else:
         now = normalize_datetime(now)
 
@@ -168,13 +183,24 @@ def login():
 
     if form.validate_on_submit():
         username = form.username.data
+        password = form.password.data or ""
 
         user = User.query.filter_by(
-            username=username,
-            active=True
+            username=username
         ).first()
 
-        if user and user.check_password(form.password.data):
+        if user is not None:
+            # Comprobar la contraseña incluso si la cuenta está inactiva.
+            password_valid = user.check_password(password)
+        else:
+            # Realizar una comprobación ficticia si el usuario no existe.
+            check_password_hash(
+                DUMMY_PASSWORD_HASH,
+                password
+            )
+            password_valid = False
+
+        if user is not None and user.is_active and password_valid:
             login_user(user)
 
             flash("Has iniciado sesión correctamente.", "success")
@@ -497,7 +523,7 @@ def messages():
         Message.created_at.desc()
     ).all()
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
 
     # Calcula el estado de conservación de cada mensaje.
     message_retention = {
@@ -595,7 +621,7 @@ def toggle_message_closed(message_id):
 
     try:
         if message.closed_at is None:
-            message.closed_at = datetime.now(timezone.utc)
+            message.closed_at = datetime.now(UTC)
             success_message = "La consulta se ha cerrado correctamente."
         else:
             message.closed_at = None
@@ -635,7 +661,7 @@ def delete_expired_messages():
     Las consultas abiertas nunca se incluyen en esta eliminación.
     """
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
 
     try:
         # Solo se consultan mensajes que tienen fecha de cierre.

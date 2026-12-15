@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Error interno del servidor | Mi web personal{% endblock %}
+
+{% block content %}
+
+<section class="error-page">
+    <div class="container">
+        <div class="error-content">
+
+            <span class="error-label">
+                ERROR 500
+            </span>
+
+            <h1 class="error-code">
+                500
+            </h1>
+
+            <h2 class="error-title">
+                ¡Ups! Algo ha salido mal.
+            </h2>
+
+            <p class="error-description">
+                Se ha producido un error inesperado al procesar tu solicitud.
+                Estamos al tanto de que algo no ha funcionado correctamente.
+                Por favor, inténtalo de nuevo más tarde.
+            </p>
+
+            <div class="error-actions">
+                <a href="{{ url_for('main.index') }}" class="button">
+                    Volver al inicio
+                </a>
+
+                <a href="{{ url_for('main.portfolio') }}"
+                   class="button button-secondary">
+                    Ver mi portfolio
+                </a>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}

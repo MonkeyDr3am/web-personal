@@ -1,4 +1,3 @@
-
 {% extends "admin/base_admin.html" %}
 
 {% block title %}Mensajes recibidos{% endblock %}
@@ -40,7 +39,7 @@
             <form
                 method="POST"
                 action="{{ url_for('admin.delete_expired_messages') }}"
-                onsubmit="return confirm('¿Estás seguro de que quieres eliminar los {{ expired_messages_count }} mensajes cuyo plazo de conservación ha terminado? Esta acción no se puede deshacer.');"
+                data-confirm="¿Estás seguro de que quieres eliminar los {{ expired_messages_count }} mensajes cuyo plazo de conservación ha terminado? Esta acción no se puede deshacer."
             >
                 <input
                     type="hidden"
@@ -62,21 +61,30 @@
 
     {% if messages %}
 
-        <div class="admin-table-container">
+        <div
+            class="admin-table-container"
+            tabindex="0"
+            role="region"
+            aria-label="Tabla de mensajes recibidos"
+        >
 
             <table class="admin-table">
 
+                <caption>
+                        Listado de mensajes y consultas recibidas
+                </caption>
+
                 <thead>
                     <tr>
-                        <th>Lectura</th>
-                        <th>Consulta</th>
-                        <th>Fecha de cierre</th>
-                        <th>Remitente</th>
-                        <th>Asunto</th>
-                        <th>Fecha de recepción</th>
-                        <th>Conservación</th>
-                        <th>Estado del correo</th>
-                        <th>Acciones</th>
+                        <th scope="col">Lectura</th>
+                        <th scope="col">Consulta</th>
+                        <th scope="col">Fecha de cierre</th>
+                        <th scope="col">Remitente</th>
+                        <th scope="col">Asunto</th>
+                        <th scope="col">Fecha de recepción</th>
+                        <th scope="col">Conservación</th>
+                        <th scope="col">Estado del correo</th>
+                        <th scope="col">Acciones</th>
                     </tr>
                 </thead>
 
@@ -189,7 +197,7 @@
                                     <form
                                         method="POST"
                                         action="{{ url_for('admin.delete_message', message_id=message.id) }}"
-                                        onsubmit="return confirm('¿Estás seguro de que quieres eliminar este mensaje? Esta acción no se puede deshacer.');"
+                                        data-confirm="¿Estás seguro de que quieres eliminar este mensaje? Esta acción no se puede deshacer."
                                     >
                                         <input
                                             type="hidden"

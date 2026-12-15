@@ -1,4 +1,3 @@
-
 """
 Servicio de envío de correos electrónicos mediante Resend.
 """
@@ -9,11 +8,12 @@ from html import escape
 import resend
 from flask import current_app
 
+from app.models import Message
 
 logger = logging.getLogger(__name__)
 
 
-def send_contact_notification(message):
+def send_contact_notification(message: Message) -> bool:
     """
     Envía una notificación cuando se recibe un mensaje de contacto.
 
@@ -41,7 +41,7 @@ def send_contact_notification(message):
     safe_message = escape(message.message).replace("\n", "<br>")
 
     # Preparar el contenido del correo.
-    email_params = {
+    email_params: resend.Emails.SendParams = {
         "from": sender,
         "to": [recipient],
         "reply_to": message.email,

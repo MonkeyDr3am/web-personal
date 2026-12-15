@@ -1,4 +1,3 @@
-
 """
 Pruebas de las rutas públicas y de administración de proyectos.
 """
@@ -6,11 +5,13 @@ Pruebas de las rutas públicas y de administración de proyectos.
 import re
 
 import pytest
+from flask.testing import FlaskClient
+from flask_sqlalchemy import SQLAlchemy
 
 from app.models import Project
 
 
-def get_csrf_token(client, url):
+def get_csrf_token(client: FlaskClient, url: str) -> str:
     """
     Obtiene el token CSRF de un formulario HTML.
 
@@ -36,20 +37,20 @@ def get_csrf_token(client, url):
 
 
 @pytest.fixture
-def sample_project(database):
+def sample_project(database: SQLAlchemy) -> int:
     """
     Crea un proyecto de ejemplo en la base de datos de pruebas.
     """
 
     project = Project(
-        title="Proyecto de prueba",
-        description="Descripción del proyecto de prueba.",
-        technologies=["Python", "Flask"],
-        github_url="https://github.com/example/project",
-        demo_url="https://example.com",
-        image="img/projects/example.png",
-        category="Desarrollo web",
-        featured=False
+        title="Proyecto de prueba", # pyright: ignore[reportCallIssue]
+        description="Descripción del proyecto de prueba.", # pyright: ignore[reportCallIssue]
+        technologies=["Python", "Flask"], # pyright: ignore[reportCallIssue]
+        github_url="https://github.com/example/project", # pyright: ignore[reportCallIssue]
+        demo_url="https://example.com", # pyright: ignore[reportCallIssue]
+        image="img/projects/example.png", # pyright: ignore[reportCallIssue]
+        category="Desarrollo web", # pyright: ignore[reportCallIssue]
+        featured=False # pyright: ignore[reportCallIssue]
     )
 
     database.session.add(project)
@@ -58,7 +59,7 @@ def sample_project(database):
     return project.id
 
 
-def force_commit_failure(monkeypatch, database):
+def force_commit_failure(monkeypatch: pytest.MonkeyPatch, database: SQLAlchemy) -> None:
     """
     Simula un error al confirmar una transacción
     en la base de datos.
@@ -86,10 +87,10 @@ def test_portfolio_displays_existing_projects(
     """
 
     project = Project(
-        title="Proyecto público",
-        description="Descripción pública.",
-        technologies=["Python"],
-        featured=False
+        title="Proyecto público", # pyright: ignore[reportCallIssue]
+        description="Descripción pública.", # pyright: ignore[reportCallIssue]
+        technologies=["Python"], # pyright: ignore[reportCallIssue]
+        featured=False # pyright: ignore[reportCallIssue]
     )
 
     database.session.add(project)
@@ -111,17 +112,17 @@ def test_portfolio_displays_featured_projects_first(
     """
 
     normal_project = Project(
-        title="Proyecto normal",
-        description="Proyecto sin destacar.",
-        technologies=["Python"],
-        featured=False
+        title="Proyecto normal", # pyright: ignore[reportCallIssue]
+        description="Proyecto sin destacar.", # pyright: ignore[reportCallIssue]
+        technologies=["Python"], # pyright: ignore[reportCallIssue]
+        featured=False # pyright: ignore[reportCallIssue]
     )
 
     featured_project = Project(
-        title="Proyecto destacado",
-        description="Proyecto destacado.",
-        technologies=["Flask"],
-        featured=True
+        title="Proyecto destacado", # pyright: ignore[reportCallIssue]
+        description="Proyecto destacado.", # pyright: ignore[reportCallIssue]
+        technologies=["Flask"], # pyright: ignore[reportCallIssue]
+        featured=True # pyright: ignore[reportCallIssue]
     )
 
     database.session.add_all([
@@ -138,6 +139,35 @@ def test_portfolio_displays_featured_projects_first(
     assert response.status_code == 200
     assert html.index("Proyecto destacado") < html.index(
         "Proyecto normal"
+    )
+
+
+def test_projects_displays_local_project_image(
+    client,
+    database
+):
+    """
+    Comprueba que las imágenes locales de los proyectos
+    se muestran correctamente en la página pública.
+    """
+
+    project = Project(
+        title="Proyecto con imagen local", # pyright: ignore[reportCallIssue]
+        description="Descripción de prueba", # pyright: ignore[reportCallIssue]
+        image="img/projects/proyecto.png" # pyright: ignore[reportCallIssue]
+    )
+
+    database.session.add(project)
+    database.session.commit()
+
+    response = client.get("/portfolio")
+
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert (
+        '/static/img/projects/proyecto.png'
+        in html
     )
 
 
@@ -200,7 +230,10 @@ def test_authenticated_admin_can_access_new_project_form(
 # ============================================================
 
 def test_project_repr():
-    project = Project(title="Portfolio")
+    """Comprueba la representación textual de Project."""
+
+    project = Project(title="Portfolio") # pyright: ignore[reportCallIssue]
+
     assert repr(project) == "<Project Portfolio>"
 
 
@@ -208,10 +241,8 @@ def test_project_repr():
 # CREACIÓN DE PROYECTOS
 # ============================================================
 
-def test_create_project_saves_data_correctly(
-    authenticated_client,
-    database
-):
+@pytest.mark.usefixtures("database")
+def test_create_project_saves_data_correctly(authenticated_client):
     """
     Comprueba que se puede crear un proyecto y que sus datos
     se almacenan correctamente en la base de datos.
@@ -259,10 +290,8 @@ def test_create_project_saves_data_correctly(
     assert project.featured is True
 
 
-def test_create_project_normalizes_optional_fields(
-    authenticated_client,
-    database
-):
+@pytest.mark.usefixtures("database")
+def test_create_project_normalizes_optional_fields(authenticated_client):
     """
     Comprueba que los espacios y campos opcionales vacíos
     se procesan correctamente al crear un proyecto.
@@ -307,6 +336,7 @@ def test_create_project_normalizes_optional_fields(
     assert project.featured is False
 
 
+@pytest.mark.usefixtures("database")
 @pytest.mark.parametrize(
     "form_data",
     [
@@ -326,7 +356,6 @@ def test_create_project_normalizes_optional_fields(
 )
 def test_create_project_rejects_invalid_required_fields(
     authenticated_client,
-    database,
     form_data
 ):
     """
@@ -352,10 +381,8 @@ def test_create_project_rejects_invalid_required_fields(
     assert Project.query.count() == 0
 
 
-def test_create_project_rejects_invalid_urls(
-    authenticated_client,
-    database
-):
+@pytest.mark.usefixtures("database")
+def test_create_project_rejects_invalid_urls(authenticated_client):
     """
     Comprueba que el formulario rechaza una URL incorrecta.
     """
@@ -379,6 +406,77 @@ def test_create_project_rejects_invalid_urls(
 
     assert response.status_code == 200
     assert Project.query.count() == 0
+
+
+@pytest.mark.usefixtures("database")
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        # Título.
+        ("title", "Proyecto\nmalicioso"),
+        ("title", "Proyecto\r\nmalicioso"),
+        ("title", "Proyecto\tde prueba"),
+
+        # Tecnologías.
+        ("technologies", "Python\nFlask"),
+        ("technologies", "Python\r\nFlask"),
+        ("technologies", "Python\tFlask"),
+
+        # URL de GitHub.
+        ("github_url", "https://github\n.com/example/project"),
+        ("github_url", "https://github.com/example\r\n/project"),
+
+        # URL de demostración.
+        ("demo_url", "https://\nexample.com"),
+        ("demo_url", "https://example.\r\ncom"),
+
+        # Imagen.
+        ("image", "img/projects/\nexample.png"),
+        ("image", "img/\r\nprojects/example.png"),
+
+        # Categoría.
+        ("category", "Desarrollo web\nmalicioso"),
+        ("category", "Desarrollo web\r\nmalicioso"),
+        ("category", "Desarrollo\tweb")
+    ]
+)
+def test_project_rejects_control_characters(
+    authenticated_client,
+    field,
+    value
+):
+    """
+    Comprueba que se rechazan caracteres de control
+    en los campos de texto del formulario de proyectos.
+    """
+
+    csrf_token = get_csrf_token(
+        authenticated_client,
+        "/admin/projects/new"
+    )
+
+    data = {
+        "title": "Proyecto de prueba",
+        "description": "Descripción del proyecto de prueba.",
+        "technologies": "Python, Flask",
+        "github_url": "https://github.com/example/project",
+        "demo_url": "https://example.com",
+        "image": "img/projects/example.png",
+        "category": "Desarrollo web",
+        "csrf_token": csrf_token,
+        "submit": "Guardar proyecto"
+    }
+
+    data[field] = value
+
+    response = authenticated_client.post(
+        "/admin/projects/new",
+        data=data
+    )
+
+    assert response.status_code == 200
+    assert Project.query.count() == 0
+    assert b"El campo contiene caracteres no permitidos." in response.data
 
 
 # ============================================================
@@ -560,6 +658,10 @@ def test_nonexistent_project_returns_404(
 # ============================================================
 
 def test_validate_project_image_accepts_relative_path():
+    """
+    Comprueba que se aceptan rutas relativas válidas
+    para las imágenes de proyectos.
+    """
 
     from types import SimpleNamespace
 
@@ -571,6 +673,11 @@ def test_validate_project_image_accepts_relative_path():
 
 
 def test_validate_project_image_accepts_empty_value():
+    """
+    Comprueba que se permite dejar vacío el campo
+    de imagen del proyecto.
+    """
+
     from types import SimpleNamespace
 
     from app.forms.project import validate_project_image
@@ -580,6 +687,7 @@ def test_validate_project_image_accepts_empty_value():
     validate_project_image(None, field)
 
 
+@pytest.mark.usefixtures("database")
 @pytest.mark.parametrize(
     ("field", "value"),
     [
@@ -591,7 +699,6 @@ def test_validate_project_image_accepts_empty_value():
 )
 def test_create_project_rejects_dangerous_url_schemes(
     authenticated_client,
-    database,
     field,
     value
 ):
@@ -620,6 +727,7 @@ def test_create_project_rejects_dangerous_url_schemes(
     assert Project.query.count() == 0
 
 
+@pytest.mark.usefixtures("database")
 @pytest.mark.parametrize(
     "image_path",
     [
@@ -636,7 +744,6 @@ def test_create_project_rejects_dangerous_url_schemes(
 )
 def test_create_project_rejects_invalid_image_paths(
     authenticated_client,
-    database,
     image_path
 ):
     """
@@ -732,10 +839,8 @@ def test_project_mutations_reject_invalid_csrf(
     assert Project.query.count() == 1
 
 
-def test_project_escapes_xss_when_displaying_content(
-    authenticated_client,
-    database
-):
+@pytest.mark.usefixtures("database")
+def test_project_escapes_xss_when_displaying_content(authenticated_client):
     """
     Comprueba que los datos de un proyecto se almacenan
     sin modificar, pero se muestran escapados en HTML.

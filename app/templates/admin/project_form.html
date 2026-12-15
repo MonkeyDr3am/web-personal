@@ -1,4 +1,3 @@
-
 {% extends "admin/base_admin.html" %}
 
 {% block title %}{{ page_title }}{% endblock %}
@@ -26,97 +25,199 @@
             <div class="admin-form-group">
                 {{ form.title.label }}
 
-                {{ form.title(
-                    class="admin-input",
-                    placeholder="Ej. Mi aplicación web"
-                ) }}
+                {% if form.title.errors %}
+                    {{ form.title(
+                        class="admin-input",
+                        placeholder="Ej. Mi aplicación web",
+                        aria_invalid="true",
+                        aria_describedby=form.title.id ~ "-error"
+                    ) }}
 
-                {% for error in form.title.errors %}
-                    <span class="admin-form-error">{{ error }}</span>
-                {% endfor %}
+                    <div
+                        id="{{ form.title.id }}-error"
+                        class="admin-form-error"
+                    >
+                        {% for error in form.title.errors %}
+                            <span>{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {{ form.title(
+                        class="admin-input",
+                        placeholder="Ej. Mi aplicación web"
+                    ) }}
+                {% endif %}
             </div>
 
             <div class="admin-form-group">
                 {{ form.description.label }}
 
-                {{ form.description(
-                    class="admin-input",
-                    rows="6",
-                    placeholder="Describe el proyecto..."
-                ) }}
+                {% if form.description.errors %}
+                    {{ form.description(
+                        class="admin-input",
+                        rows="6",
+                        placeholder="Describe el proyecto...",
+                        aria_invalid="true",
+                        aria_describedby=form.description.id ~ "-error"
+                    ) }}
 
-                {% for error in form.description.errors %}
-                    <span class="admin-form-error">{{ error }}</span>
-                {% endfor %}
+                    <div
+                        id="{{ form.description.id }}-error"
+                        class="admin-form-error"
+                    >
+                        {% for error in form.description.errors %}
+                            <span>{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {{ form.description(
+                        class="admin-input",
+                        rows="6",
+                        placeholder="Describe el proyecto..."
+                    ) }}
+                {% endif %}
             </div>
 
             <div class="admin-form-group">
                 {{ form.technologies.label }}
 
-                {{ form.technologies(
-                    class="admin-input",
-                    placeholder="Python, Flask, HTML, CSS"
-                ) }}
+                {% if form.technologies.errors %}
+                    {{ form.technologies(
+                        class="admin-input",
+                        placeholder="Python, Flask, HTML, CSS",
+                        aria_invalid="true",
+                        aria_describedby=form.technologies.id ~ "-help " ~ form.technologies.id ~ "-error"
+                    ) }}
+                {% else %}
+                    {{ form.technologies(
+                        class="admin-input",
+                        placeholder="Python, Flask, HTML, CSS",
+                        aria_describedby=form.technologies.id ~ "-help"
+                    ) }}
+                {% endif %}
 
-                <small>
+                <small id="{{ form.technologies.id }}-help">
                     Separa las tecnologías mediante comas.
                 </small>
 
-                {% for error in form.technologies.errors %}
-                    <span class="admin-form-error">{{ error }}</span>
-                {% endfor %}
+                {% if form.technologies.errors %}
+                    <div
+                        id="{{ form.technologies.id }}-error"
+                        class="admin-form-error"
+                    >
+                        {% for error in form.technologies.errors %}
+                            <span>{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                {% endif %}
             </div>
 
             <div class="admin-form-group">
                 {{ form.github_url.label }}
 
-                {{ form.github_url(
-                    class="admin-input",
-                    placeholder="https://github.com/usuario/proyecto"
-                ) }}
+                {% if form.github_url.errors %}
+                    {{ form.github_url(
+                        class="admin-input",
+                        placeholder="https://github.com/usuario/proyecto",
+                        aria_invalid="true",
+                        aria_describedby=form.github_url.id ~ "-error"
+                    ) }}
 
-                {% for error in form.github_url.errors %}
-                    <span class="admin-form-error">{{ error }}</span>
-                {% endfor %}
+                    <div
+                        id="{{ form.github_url.id }}-error"
+                        class="admin-form-error"
+                    >
+                        {% for error in form.github_url.errors %}
+                            <span>{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {{ form.github_url(
+                        class="admin-input",
+                        placeholder="https://github.com/usuario/proyecto"
+                    ) }}
+                {% endif %}
             </div>
 
             <div class="admin-form-group">
                 {{ form.demo_url.label }}
 
-                {{ form.demo_url(
-                    class="admin-input",
-                    placeholder="https://ejemplo.com"
-                ) }}
+                {% if form.demo_url.errors %}
+                    {{ form.demo_url(
+                        class="admin-input",
+                        placeholder="https://ejemplo.com",
+                        aria_invalid="true",
+                        aria_describedby=form.demo_url.id ~ "-error"
+                    ) }}
 
-                {% for error in form.demo_url.errors %}
-                    <span class="admin-form-error">{{ error }}</span>
-                {% endfor %}
+                    <div
+                        id="{{ form.demo_url.id }}-error"
+                        class="admin-form-error"
+                    >
+                        {% for error in form.demo_url.errors %}
+                            <span>{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {{ form.demo_url(
+                        class="admin-input",
+                        placeholder="https://ejemplo.com"
+                    ) }}
+                {% endif %}
             </div>
 
             <div class="admin-form-group">
                 {{ form.image.label }}
 
-                {{ form.image(
-                    class="admin-input",
-                    placeholder="img/projects/mi-proyecto.webp"
-                ) }}
+                {% if form.image.errors %}
+                    {{ form.image(
+                        class="admin-input",
+                        placeholder="img/projects/mi-proyecto.webp",
+                        aria_invalid="true",
+                        aria_describedby=form.image.id ~ "-error"
+                    ) }}
 
-                {% for error in form.image.errors %}
-                    <span class="admin-form-error">{{ error }}</span>
-                {% endfor %}
+                    <div
+                        id="{{ form.image.id }}-error"
+                        class="admin-form-error"
+                    >
+                        {% for error in form.image.errors %}
+                            <span>{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {{ form.image(
+                        class="admin-input",
+                        placeholder="img/projects/mi-proyecto.webp"
+                    ) }}
+                {% endif %}
             </div>
 
             <div class="admin-form-group">
                 {{ form.category.label }}
 
-                {{ form.category(
-                    class="admin-input",
-                    placeholder="Ej. Desarrollo web"
-                ) }}
+                {% if form.category.errors %}
+                    {{ form.category(
+                        class="admin-input",
+                        placeholder="Ej. Desarrollo web",
+                        aria_invalid="true",
+                        aria_describedby=form.category.id ~ "-error"
+                    ) }}
 
-                {% for error in form.category.errors %}
-                    <span class="admin-form-error">{{ error }}</span>
-                {% endfor %}
+                    <div
+                        id="{{ form.category.id }}-error"
+                        class="admin-form-error"
+                    >
+                        {% for error in form.category.errors %}
+                            <span>{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {{ form.category(
+                        class="admin-input",
+                        placeholder="Ej. Desarrollo web"
+                    ) }}
+                {% endif %}
             </div>
 
             <div class="admin-form-checkbox">

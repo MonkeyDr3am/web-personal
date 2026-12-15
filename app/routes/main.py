@@ -1,29 +1,15 @@
-
 """
 Rutas principales de la página web.
 """
 
-from flask import (
-    Blueprint,
-    current_app,
-    flash,
-    redirect,
-    render_template,
-    url_for
-)
+from flask import Blueprint, current_app, flash, redirect, render_template, url_for
 
 from app.extensions import db, limiter
-from app.forms.contact import ContactForm
-from app.models import Badge, Message, Project
+from app.forms import ContactForm
+from app.models import Badge, CodeStat, Message, Project
 from app.services.email import send_contact_notification
 
-
 main_bp = Blueprint("main", __name__)
-
-
-# Estadísticas estáticas del código fuente.
-# Se completarán después de analizar el repositorio.
-CODE_STATS = []
 
 
 @main_bp.route("/")
@@ -64,44 +50,80 @@ def badges():
     return render_template(
         "badges.html",
         active_page="badges",
-        badges=badges_list
+        badges=badges_list,
+        credly_url=current_app.config.get(
+            "CREDLY_URL"
+        )
     )
+
 
 
 @main_bp.route("/about")
 def about():
     """Muestra información sobre la web."""
 
-    # Calcular los totales de las estadísticas.
+    stats = CodeStat.query.order_by(
+        CodeStat.bytes.desc()
+    ).all()
+
     total_bytes = sum(
-        language["bytes"]
-        for language in CODE_STATS
+        language.bytes for language in stats
     )
 
-    total_lines = sum(
-        language["lines"]
-        for language in CODE_STATS
+    total_sloc = sum(
+        language.sloc for language in stats
     )
 
-    # Calcular los porcentajes a partir del tamaño en bytes.
+    total_test_sloc = sum(
+        language.test_sloc for language in stats
+    )
+
+    application_sloc = total_sloc - total_test_sloc
+
     code_stats = [
         {
-            **language,
+            "name": language.name,
+            "bytes": language.bytes,
+            "sloc": language.sloc,
+            "test_sloc": language.test_sloc,
+            "color": language.color,
             "percentage": round(
-                language["bytes"] / total_bytes * 100,
+                language.bytes / total_bytes * 100,
                 1
-            )
+            ) if total_bytes else 0
         }
-        for language in CODE_STATS
-    ] if total_bytes else []
+        for language in stats
+    ]
 
     return render_template(
         "about.html",
         active_page="about",
         code_stats=code_stats,
-        total_lines=total_lines,
+        total_bytes=total_bytes,
+        total_sloc=total_sloc,
+        total_test_sloc=total_test_sloc,
+        application_sloc=application_sloc,
         repository_url=current_app.config.get(
             "GITHUB_REPOSITORY_URL"
+        )
+    )
+
+
+@main_bp.route("/privacy")
+def privacy():
+    """Muestra la política de privacidad."""
+
+    return render_template(
+        "privacy.html",
+        active_page="privacy",
+        site_owner_name=current_app.config.get(
+            "SITE_OWNER_NAME"
+        ),
+        site_url=current_app.config.get(
+            "SITE_URL"
+        ),
+        public_email=current_app.config.get(
+            "PUBLIC_EMAIL"
         )
     )
 
@@ -115,10 +137,11 @@ def contact():
 
     if form.validate_on_submit():
         new_message = Message(
-            name=form.name.data,
-            email=form.email.data,
-            subject=form.subject.data,
-            message=form.message.data
+            name=form.name.data,  # pyright: ignore[reportCallIssue]
+            email=form.email.data,  # pyright: ignore[reportCallIssue]
+            subject=form.subject.data,  # pyright: ignore[reportCallIssue]
+            message=form.message.data,  # pyright: ignore[reportCallIssue]
+            privacy_notice_acknowledged=form.privacy_notice_acknowledged.data  # pyright: ignore[reportCallIssue]
         )
 
         # Guardar primero el mensaje en SQLite.
@@ -142,7 +165,14 @@ def contact():
             return redirect(url_for("main.contact"))
 
         # Intentar enviar la notificación mediante Resend.
-        email_sent = send_contact_notification(new_message)
+        try:
+            email_sent = send_contact_notification(new_message)
+
+        except Exception:
+            current_app.logger.exception(
+                "Error inesperado al enviar la notificación de contacto."
+            )
+            email_sent = False
 
         # Actualizar el estado del correo en SQLite.
         new_message.email_status = (
@@ -180,5 +210,11 @@ def contact():
     return render_template(
         "contact.html",
         active_page="contact",
-        form=form
+        form=form,
+        site_owner_name=current_app.config.get(
+            "SITE_OWNER_NAME"
+        ),
+        public_email=current_app.config.get(
+            "PUBLIC_EMAIL"
+        )
     )

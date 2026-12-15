@@ -1,4 +1,3 @@
-
 {% extends "admin/base_admin.html" %}
 
 {% block title %}Gestión de insignias{% endblock %}
@@ -23,17 +22,26 @@
 
     {% if badges %}
 
-        <div class="admin-table-container">
+        <div
+            class="admin-table-container"
+            tabindex="0"
+            role="region"
+            aria-label="Tabla de insignias y certificaciones"
+        >
 
             <table class="admin-table">
 
+                <caption>
+                        Listado de insignias y certificaciones
+                </caption>
+
                 <thead>
                     <tr>
-                        <th>Credencial</th>
-                        <th>Emisor</th>
-                        <th>Plataforma</th>
-                        <th>Fecha de obtención</th>
-                        <th>Acciones</th>
+                        <th scope="col">Credencial</th>
+                        <th scope="col">Emisor</th>
+                        <th scope="col">Plataforma</th>
+                        <th scope="col">Fecha de obtención</th>
+                        <th scope="col">Acciones</th>
                     </tr>
                 </thead>
 
@@ -75,7 +83,7 @@
                                     <form
                                         method="POST"
                                         action="{{ url_for('admin.delete_badge', badge_id=badge.id) }}"
-                                        onsubmit="return confirm('¿Estás seguro de que quieres eliminar esta insignia?');"
+                                        data-confirm="¿Estás seguro de que quieres eliminar esta insignia?"
                                     >
                                         <input
                                             type="hidden"

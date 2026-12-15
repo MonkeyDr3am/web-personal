@@ -1,4 +1,3 @@
-
 /* =========================================
    FUNCIONALIDADES GENERALES
    ========================================= */
@@ -68,8 +67,12 @@ document.addEventListener("DOMContentLoaded", function () {
     // Cerrar el menú al pulsar Escape.
     document.addEventListener("keydown", function (event) {
 
-        if (event.key === "Escape") {
+        if (
+            event.key === "Escape" &&
+            navigation.classList.contains("is-open")
+        ) {
             closeMenu();
+            menuButton.focus();
         }
 
     });

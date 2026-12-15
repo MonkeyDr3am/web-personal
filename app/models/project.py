@@ -1,9 +1,11 @@
-
 """
 Modelo de proyectos del portfolio.
 """
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
+from sqlalchemy import JSON, Boolean, DateTime, Integer, String, Text
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.extensions import db
 
@@ -13,34 +15,66 @@ class Project(db.Model):
 
     __tablename__ = "projects"
 
-    id = db.Column(db.Integer, primary_key=True)
+    id: Mapped[int] = mapped_column(
+        Integer,
+        primary_key=True
+    )
 
-    title = db.Column(db.String(150), nullable=False)
-    description = db.Column(db.Text, nullable=False)
+    title: Mapped[str] = mapped_column(
+        String(150),
+        nullable=False
+    )
+
+    description: Mapped[str] = mapped_column(
+        Text,
+        nullable=False
+    )
 
     # Lista de tecnologías utilizadas en el proyecto.
-    technologies = db.Column(db.JSON, nullable=False, default=list)
-
-    github_url = db.Column(db.String(500), nullable=True)
-    demo_url = db.Column(db.String(500), nullable=True)
-
-    image = db.Column(db.String(255), nullable=True)
-    category = db.Column(db.String(100), nullable=True)
-
-    featured = db.Column(db.Boolean, nullable=False, default=False)
-
-    created_at = db.Column(
-        db.DateTime(timezone=True),
+    technologies: Mapped[list[str]] = mapped_column(
+        JSON,
         nullable=False,
-        default=lambda: datetime.now(timezone.utc)
+        default=list
     )
 
-    updated_at = db.Column(
-        db.DateTime(timezone=True),
-        nullable=False,
-        default=lambda: datetime.now(timezone.utc),
-        onupdate=lambda: datetime.now(timezone.utc)
+    github_url: Mapped[str | None] = mapped_column(
+        String(500),
+        nullable=True
     )
 
-    def __repr__(self):
+    demo_url: Mapped[str | None] = mapped_column(
+        String(500),
+        nullable=True
+    )
+
+    image: Mapped[str | None] = mapped_column(
+        String(255),
+        nullable=True
+    )
+
+    category: Mapped[str | None] = mapped_column(
+        String(100),
+        nullable=True
+    )
+
+    featured: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False
+    )
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=lambda: datetime.now(UTC)
+    )
+
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=lambda: datetime.now(UTC),
+        onupdate=lambda: datetime.now(UTC)
+    )
+
+    def __repr__(self) -> str:
         return f"<Project {self.title}>"

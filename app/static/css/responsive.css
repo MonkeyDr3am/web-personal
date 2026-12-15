@@ -1,4 +1,3 @@
-
 /* =========================================
    1. TABLETS Y PANTALLAS MEDIANAS
    ========================================= */
@@ -166,6 +165,46 @@
         gap: 19px;
     }
 
+    .contact-sensitive-notice {
+        gap: 12px;
+        padding: 19px 17px;
+    }
+
+    .contact-sensitive-notice h3 {
+        font-size: 1.05rem;
+    }
+
+    .contact-sensitive-notice p,
+    .contact-sensitive-notice li {
+        font-size: 0.86rem;
+    }
+
+    .contact-privacy-notice {
+        gap: 12px;
+        padding: 19px 17px;
+    }
+
+    .contact-privacy-notice h3 {
+        font-size: 1.05rem;
+    }
+
+    .contact-privacy-notice p {
+        font-size: 0.86rem;
+    }
+
+    .contact-privacy-checkbox {
+        padding: 13px 14px;
+        column-gap: 9px;
+    }
+
+    .contact-privacy-checkbox label {
+        font-size: 0.86rem;
+    }
+
+    .contact-privacy-checkbox small {
+        font-size: 0.78rem;
+    }
+
     .about-section {
         padding: 20px 0 60px;
     }
@@ -188,12 +227,84 @@
         padding: 22px;
     }
 
+    .about-code-overview {
+        padding: 19px 16px;
+        gap: 17px;
+    }
+
     .about-code-summary {
         padding: 25px 18px;
     }
 
+    .about-code-total {
+        font-size: 2.15rem;
+    }
+
+    .about-code-metrics {
+        gap: 10px;
+    }
+
+    .about-code-metric {
+        padding: 13px 11px;
+    }
+
+    .about-code-metric-value {
+        font-size: 1.3rem;
+    }
+
+    .about-code-metric-label {
+        font-size: 0.8rem;
+    }
+
+    .about-code-details {
+        font-size: 0.78rem;
+    }
+
     .about-repository {
         padding: 22px;
+    }
+
+    /* Política de privacidad */
+
+    .privacy-section {
+        padding: 35px 0 60px;
+    }
+
+    .privacy-content {
+        padding: 28px 22px;
+        border-radius: var(--radius-medium);
+    }
+
+    .privacy-document-header {
+        padding-bottom: 22px;
+        margin-bottom: 28px;
+    }
+
+    .privacy-document-header h2 {
+        font-size: 1.5rem;
+    }
+
+    .privacy-article {
+        margin-bottom: 32px;
+    }
+
+    .privacy-article h2 {
+        font-size: 1.2rem;
+    }
+
+    .privacy-article p {
+        font-size: 0.95rem;
+        line-height: 1.75;
+    }
+
+    .privacy-article li {
+        font-size: 0.94rem;
+        line-height: 1.7;
+    }
+
+    .privacy-subsection {
+        padding: 18px;
+        margin: 22px 0;
     }
 }
 
@@ -232,6 +343,28 @@
     .about-repository .button {
         width: 100%;
         text-align: center;
+    }
+
+    /* Política de privacidad */
+
+    .privacy-content {
+        padding: 24px 17px;
+    }
+
+    .privacy-document-header h2 {
+        font-size: 1.35rem;
+    }
+
+    .privacy-article h2 {
+        font-size: 1.12rem;
+    }
+
+    .privacy-article ul {
+        padding-left: 22px;
+    }
+
+    .privacy-subsection {
+        padding: 15px;
     }
 }
 

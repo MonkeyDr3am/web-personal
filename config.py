@@ -1,10 +1,9 @@
-
 """
 Configuración general de la aplicación.
 """
 
 import os
-
+from typing import ClassVar
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 INSTANCE_DIR = os.path.join(BASE_DIR, "instance")
@@ -15,12 +14,20 @@ class Config:
 
     SECRET_KEY = os.getenv("SECRET_KEY")
 
+    # Límite máximo del cuerpo de la petición (64 KB).
+    MAX_CONTENT_LENGTH = 64 * 1024
+
     SQLALCHEMY_DATABASE_URI = os.getenv(
         "DATABASE_URL",
         f"sqlite:///{os.path.join(INSTANCE_DIR, 'web_personal.db')}"
     )
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+
+    # Oculta los valores de los parámetros en logs y excepciones de SQLAlchemy.
+    SQLALCHEMY_ENGINE_OPTIONS: ClassVar[dict[str, bool]] = {
+        "hide_parameters": True
+    }
 
     # Configuración del servicio de correo Resend.
     RESEND_API_KEY = os.getenv("RESEND_API_KEY")
@@ -30,11 +37,20 @@ class Config:
     )
     CONTACT_EMAIL = os.getenv("CONTACT_EMAIL")
 
+    # Enlaces a perfiles y repositorios públicos.
+    CREDLY_URL = os.getenv("CREDLY_URL")
+    GITHUB_REPOSITORY_URL = os.getenv("GITHUB_REPOSITORY_URL")
+
+    # Datos del titular y del sitio para textos legales y de contacto.
+    SITE_OWNER_NAME = os.getenv("SITE_OWNER_NAME") or "[NOMBRE Y APELLIDOS]"
+    PUBLIC_EMAIL = os.getenv("PUBLIC_EMAIL") or "[CORREO DE CONTACTO]"
+    SITE_URL = os.getenv("SITE_URL") or "[URL DEL PORTFOLIO]"
+
     # Seguridad de las cookies de sesión.
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SECURE = os.getenv(
         "SESSION_COOKIE_SECURE", "False"
-    ).lower() == "true"
+    ).strip().lower() == "true"
     SESSION_COOKIE_SAMESITE = "Lax"
 
     # Protección CSRF de Flask-WTF.
@@ -55,7 +71,17 @@ class Config:
     # Confiar en X-Real-IP únicamente detrás de un proxy de confianza.
     TRUST_X_REAL_IP = os.getenv(
         "TRUST_X_REAL_IP", "False"
-    ).lower() == "true"
+    ).strip().lower() == "true"
+
+    # Content Security Policy.
+    CSP_REPORT_ONLY = os.getenv(
+        "CSP_REPORT_ONLY", "True"
+    ).strip().lower() == "true"
+
+    # HTTP Strict Transport Security.
+    HSTS_ENABLED = os.getenv(
+        "HSTS_ENABLED", "False"
+    ).strip().lower() == "true"
 
 
 class TestingConfig(Config):
@@ -86,3 +112,9 @@ class TestingConfig(Config):
 
     # No confiar en X-Real-IP durante las pruebas
     TRUST_X_REAL_IP = False
+
+    # Content Security Policy.
+    CSP_REPORT_ONLY = True
+
+    # HTTP Strict Transport Security.
+    HSTS_ENABLED = False

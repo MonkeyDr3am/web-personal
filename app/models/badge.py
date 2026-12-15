@@ -1,9 +1,11 @@
-
 """
 Modelo de insignias y certificaciones.
 """
 
-from datetime import datetime, timezone
+from datetime import UTC, date, datetime
+
+from sqlalchemy import Date, DateTime, Integer, String
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.extensions import db
 
@@ -13,24 +15,51 @@ class Badge(db.Model):
 
     __tablename__ = "badges"
 
-    id = db.Column(db.Integer, primary_key=True)
-
-    title = db.Column(db.String(200), nullable=False)
-    issuer = db.Column(db.String(150), nullable=False)
-    platform = db.Column(db.String(100), nullable=True)
-
-    badge_url = db.Column(db.String(500), nullable=True)
-    image_url = db.Column(db.String(500), nullable=True)
-
-    category = db.Column(db.String(100), nullable=True)
-
-    issued_at = db.Column(db.Date, nullable=True)
-
-    created_at = db.Column(
-        db.DateTime(timezone=True),
-        nullable=False,
-        default=lambda: datetime.now(timezone.utc)
+    id: Mapped[int] = mapped_column(
+        Integer,
+        primary_key=True
     )
 
-    def __repr__(self):
+    title: Mapped[str] = mapped_column(
+        String(200),
+        nullable=False
+    )
+
+    issuer: Mapped[str] = mapped_column(
+        String(150),
+        nullable=False
+    )
+
+    platform: Mapped[str | None] = mapped_column(
+        String(100),
+        nullable=True
+    )
+
+    badge_url: Mapped[str | None] = mapped_column(
+        String(500),
+        nullable=True
+    )
+
+    image: Mapped[str | None] = mapped_column(
+        String(255),
+        nullable=True
+    )
+
+    category: Mapped[str | None] = mapped_column(
+        String(100),
+        nullable=True
+    )
+
+    issued_at: Mapped[date | None] = mapped_column(
+        Date,
+        nullable=True
+    )
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=lambda: datetime.now(UTC)
+    )
+
+    def __repr__(self) -> str:
         return f"<Badge {self.title}>"

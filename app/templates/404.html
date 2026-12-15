@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Página no encontrada | Mi web personal{% endblock %}
+
+{% block content %}
+
+<section class="error-page">
+    <div class="container">
+        <div class="error-content">
+
+            <span class="error-label">
+                ERROR 404
+            </span>
+
+            <h1 class="error-code">
+                404
+            </h1>
+
+            <h2 class="error-title">
+                ¡Vaya! Esta página no existe.
+            </h2>
+
+            <p class="error-description">
+                Parece que la página que estás buscando no está disponible.
+                Es posible que la dirección sea incorrecta o que el contenido
+                haya sido trasladado.
+            </p>
+
+            <div class="error-actions">
+                <a href="{{ url_for('main.index') }}" class="button">
+                    Volver al inicio
+                </a>
+
+                <a href="{{ url_for('main.portfolio') }}"
+                   class="button button-secondary">
+                    Ver mi portfolio
+                </a>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}

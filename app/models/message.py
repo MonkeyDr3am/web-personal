@@ -1,9 +1,11 @@
-
 """
 Modelo de mensajes recibidos mediante el formulario de contacto.
 """
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
+from sqlalchemy import Boolean, DateTime, Integer, String, Text
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.extensions import db
 
@@ -13,34 +15,64 @@ class Message(db.Model):
 
     __tablename__ = "messages"
 
-    id = db.Column(db.Integer, primary_key=True)
+    id: Mapped[int] = mapped_column(
+        Integer,
+        primary_key=True
+    )
 
-    name = db.Column(db.String(100), nullable=False)
-    email = db.Column(db.String(254), nullable=False)
-    subject = db.Column(db.String(180), nullable=False)
-    message = db.Column(db.Text, nullable=False)
+    name: Mapped[str] = mapped_column(
+        String(100),
+        nullable=False
+    )
 
-    created_at = db.Column(
-        db.DateTime(timezone=True),
+    email: Mapped[str] = mapped_column(
+        String(254),
+        nullable=False
+    )
+
+    subject: Mapped[str] = mapped_column(
+        String(180),
+        nullable=False
+    )
+
+    message: Mapped[str] = mapped_column(
+        Text,
+        nullable=False
+    )
+
+    # Indica si la persona declaró haber leído
+    # la política de privacidad.
+    privacy_notice_acknowledged: Mapped[bool] = mapped_column(
+        Boolean,
         nullable=False,
-        default=lambda: datetime.now(timezone.utc)
+        default=False
+    )
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=lambda: datetime.now(UTC)
     )
 
     # Fecha de cierre de la consulta.
     # Si es None, el mensaje continúa abierto.
-    closed_at = db.Column(
-        db.DateTime(timezone=True),
+    closed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
         nullable=True
     )
 
     # Estado del envío del correo: pending, sent o failed.
-    email_status = db.Column(
-        db.String(20),
+    email_status: Mapped[str] = mapped_column(
+        String(20),
         nullable=False,
         default="pending"
     )
 
-    is_read = db.Column(db.Boolean, nullable=False, default=False)
+    is_read: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False
+    )
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return f"<Message {self.id}: {self.subject}>"

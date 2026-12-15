@@ -1,4 +1,3 @@
-
 """
 Punto de entrada para ejecutar la aplicación web.
 """

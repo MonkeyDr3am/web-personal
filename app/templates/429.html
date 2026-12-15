@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Demasiadas solicitudes | Mi web personal{% endblock %}
+
+{% block content %}
+
+<section class="error-page">
+    <div class="container">
+        <div class="error-content">
+
+            <span class="error-label">
+                ERROR 429
+            </span>
+
+            <h1 class="error-code">
+                429
+            </h1>
+
+            <h2 class="error-title">
+                ¡Vaya! Vas demasiado rápido.
+            </h2>
+
+            <p class="error-description">
+                Has realizado demasiadas solicitudes en un periodo corto
+                de tiempo. Para proteger el funcionamiento de la web,
+                hemos limitado temporalmente las solicitudes.
+                Por favor, espera un poco antes de volver a intentarlo.
+            </p>
+
+            <div class="error-actions">
+                <a href="{{ url_for('main.index') }}" class="button">
+                    Volver al inicio
+                </a>
+
+                <a href="{{ url_for('main.portfolio') }}"
+                   class="button button-secondary">
+                    Ver mi portfolio
+                </a>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}

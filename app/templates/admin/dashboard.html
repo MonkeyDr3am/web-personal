@@ -1,4 +1,3 @@
-
 {% extends "admin/base_admin.html" %}
 
 {% block title %}Panel principal{% endblock %}
@@ -15,32 +14,39 @@
 
     <div class="dashboard-grid">
 
-        <a href="{{ url_for('admin.projects') }}"
-           class="dashboard-card dashboard-card-link">
+        <article class="dashboard-card">
+
             <h2>Proyectos</h2>
+
             <p>
                 Crea, consulta, edita y elimina los proyectos
                 que aparecen en tu portfolio.
             </p>
-            <span class="dashboard-card-action">
-                Gestionar proyectos →
-            </span>
-        </a>
 
-        <a href="{{ url_for('admin.badges') }}"
-           class="dashboard-card dashboard-card-link">
+            <a href="{{ url_for('admin.projects') }}"
+               class="dashboard-card-link">
+                Gestionar proyectos →
+            </a>
+
+        </article>
+
+        <article class="dashboard-card">
+
             <h2>Insignias y certificaciones</h2>
+
             <p>
                 Administra tus insignias, credenciales y
                 certificaciones profesionales.
             </p>
-            <span class="dashboard-card-action">
-                Gestionar insignias →
-            </span>
-        </a>
 
-        <a href="{{ url_for('admin.messages') }}"
-           class="dashboard-card dashboard-card-link">
+            <a href="{{ url_for('admin.badges') }}"
+               class="dashboard-card-link">
+                Gestionar insignias →
+            </a>
+
+        </article>
+
+        <article class="dashboard-card">
 
             <h2>Mensajes</h2>
 
@@ -64,11 +70,12 @@
 
             </div>
 
-            <span class="dashboard-card-action">
+            <a href="{{ url_for('admin.messages') }}"
+               class="dashboard-card-link">
                 Gestionar mensajes →
-            </span>
+            </a>
 
-        </a>
+        </article>
 
     </div>
 

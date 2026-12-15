@@ -1,16 +1,19 @@
-
 """
 Pruebas de autenticación y gestión del panel de administración.
 """
 
 import re
+from datetime import UTC, datetime, timedelta
 
 import pytest
+from flask.testing import FlaskClient
+from flask_sqlalchemy import SQLAlchemy
 
 from app.models import Message, User
+from app.routes.admin import add_calendar_months, get_message_retention_info
 
 
-def get_csrf_token(client, url):
+def get_csrf_token(client: FlaskClient, url: str) -> str:
     """
     Obtiene el token CSRF de un formulario HTML.
 
@@ -35,7 +38,7 @@ def get_csrf_token(client, url):
     return match.group(1)
 
 
-def create_sample_message(database, **overrides):
+def create_sample_message(database: SQLAlchemy, **overrides) -> int:
     """
     Crea un mensaje de contacto de ejemplo en la base de datos.
     """
@@ -57,7 +60,7 @@ def create_sample_message(database, **overrides):
     return message.id
 
 
-def force_commit_failure(monkeypatch, database):
+def force_commit_failure(monkeypatch: pytest.MonkeyPatch, database: SQLAlchemy) -> None:
     """
     Simula un error al confirmar una transacción
     en la base de datos.
@@ -93,7 +96,10 @@ def get_message_row(html, subject):
 # ============================================================
 
 def test_user_repr():
-    user = User(username="test_admin")
+    """Comprueba la representación textual de User."""
+
+    user = User(username="test_admin") # pyright: ignore[reportCallIssue]
+
     assert repr(user) == "<User test_admin>"
 
 
@@ -130,8 +136,8 @@ def test_inactive_user_is_not_active(database):
     """
 
     user = User(
-        username="inactive_user",
-        active=False
+        username="inactive_user", # pyright: ignore[reportCallIssue]
+        active=False # pyright: ignore[reportCallIssue]
     )
     user.set_password("TestPassword123!")
 
@@ -189,6 +195,11 @@ def test_admin_login_with_valid_credentials(
 
 
 def test_authenticated_user_is_redirected_from_login(authenticated_client):
+    """
+    Comprueba que los usuarios autenticados son redirigidos
+    al panel de administración al acceder al login.
+    """
+
     response = authenticated_client.get("/admin/login")
 
     assert response.status_code == 302
@@ -198,12 +209,41 @@ def test_authenticated_user_is_redirected_from_login(authenticated_client):
 def test_admin_login_rejects_invalid_credentials(
     client,
     admin_user,
-    database
+    database,
+    monkeypatch
 ):
     """
     Comprueba que no se permite iniciar sesión con
     un nombre de usuario o contraseña incorrectos.
     """
+
+    from app.routes import admin as admin_routes
+
+    dummy_hash_calls = []
+    user_password_calls = []
+
+    original_check_password_hash = admin_routes.check_password_hash
+    original_user_check_password = User.check_password
+
+    def track_dummy_hash(hash_value, password):
+        dummy_hash_calls.append(hash_value)
+        return original_check_password_hash(hash_value, password)
+
+    def track_user_password(self, password):
+        user_password_calls.append(self.id)
+        return original_user_check_password(self, password)
+
+    monkeypatch.setattr(
+        admin_routes,
+        "check_password_hash",
+        track_dummy_hash
+    )
+
+    monkeypatch.setattr(
+        User,
+        "check_password",
+        track_user_password
+    )
 
     user = database.session.get(User, admin_user)
 
@@ -220,6 +260,21 @@ def test_admin_login_rejects_invalid_credentials(
 
     assert invalid_username_response.status_code == 200
 
+    assert dummy_hash_calls == [
+        admin_routes.DUMMY_PASSWORD_HASH
+    ]
+
+    assert user_password_calls == []
+
+    assert (
+        b"Nombre de usuario o contrase\xc3\xb1a incorrectos."
+        in invalid_username_response.data
+    )
+
+    # Reiniciar los registros antes de probar el usuario existente.
+    dummy_hash_calls.clear()
+    user_password_calls.clear()
+
     invalid_password_response = client.post(
         "/admin/login",
         data={
@@ -231,6 +286,14 @@ def test_admin_login_rejects_invalid_credentials(
 
     assert invalid_password_response.status_code == 200
 
+    assert user_password_calls == [admin_user]
+    assert dummy_hash_calls == []
+
+    assert (
+        b"Nombre de usuario o contrase\xc3\xb1a incorrectos."
+        in invalid_password_response.data
+    )
+
     dashboard_response = client.get("/admin/")
 
     assert dashboard_response.status_code == 302
@@ -239,20 +302,35 @@ def test_admin_login_rejects_invalid_credentials(
 
 def test_admin_login_rejects_inactive_user(
     client,
-    database
+    database,
+    monkeypatch
 ):
     """
     Comprueba que una cuenta desactivada no puede iniciar sesión.
     """
 
     user = User(
-        username="inactive_user",
-        active=False
+        username="inactive_user", # pyright: ignore[reportCallIssue]
+        active=False # pyright: ignore[reportCallIssue]
     )
     user.set_password("TestPassword123!")
 
     database.session.add(user)
     database.session.commit()
+
+    password_calls = []
+
+    original_check_password = User.check_password
+
+    def track_password_check(self, password):
+        password_calls.append(self.id)
+        return original_check_password(self, password)
+
+    monkeypatch.setattr(
+        User,
+        "check_password",
+        track_password_check
+    )
 
     csrf_token = get_csrf_token(client, "/admin/login")
 
@@ -266,6 +344,12 @@ def test_admin_login_rejects_inactive_user(
     )
 
     assert response.status_code == 200
+    assert password_calls == [user.id]
+
+    assert (
+        b"Nombre de usuario o contrase\xc3\xb1a incorrectos."
+        in response.data
+    )
 
     dashboard_response = client.get("/admin/")
 
@@ -318,6 +402,39 @@ def test_admin_login_rejects_invalid_csrf_token(
     )
 
     assert response.status_code == 400
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("username", "admin\nBcc: atacante@example.com"),
+        ("username", "admin\r\nBcc: atacante@example.com"),
+        ("username", "admin\tusuario")
+    ]
+)
+def test_admin_login_rejects_control_characters(
+    client,
+    field,
+    value
+):
+    """
+    Comprueba que se rechazan caracteres de control
+    en el nombre de usuario del formulario de acceso.
+    """
+
+    csrf_token = get_csrf_token(client, "/admin/login")
+
+    response = client.post(
+        "/admin/login",
+        data={
+            "csrf_token": csrf_token,
+            field: value,
+            "password": "TestPassword123!"
+        }
+    )
+
+    assert response.status_code == 200
+    assert b"El campo contiene caracteres no permitidos." in response.data
 
 
 # ============================================================
@@ -452,10 +569,8 @@ def test_dashboard_displays_message_counts(
     )
 
 
-def test_dashboard_without_messages(
-    authenticated_client,
-    database
-):
+@pytest.mark.usefixtures("database")
+def test_dashboard_without_messages(authenticated_client):
     """
     Comprueba que el dashboard funciona cuando
     todavía no existen mensajes de contacto.
@@ -651,7 +766,7 @@ def test_nonexistent_message_returns_404(
     consultar o modificar un mensaje inexistente.
     """
 
-    if route.endswith("/toggle-read") or route.endswith("/delete"):
+    if route.endswith(("/toggle-read", "/delete")):
         csrf_token = get_csrf_token(
             authenticated_client,
             "/admin/messages"
@@ -673,10 +788,8 @@ def test_nonexistent_message_returns_404(
 # COMANDO DE CREACIÓN DEL ADMINISTRADOR
 # ============================================================
 
-def test_create_admin_command_creates_user(
-    runner,
-    database
-):
+@pytest.mark.usefixtures("database")
+def test_create_admin_command_creates_user(runner):
     """
     Comprueba que el comando create-admin crea
     correctamente una cuenta de administrador.
@@ -702,11 +815,8 @@ def test_create_admin_command_creates_user(
     assert "se ha creado correctamente" in result.output
 
 
-def test_create_admin_command_prevents_duplicate_users(
-    runner,
-    admin_user,
-    database
-):
+@pytest.mark.usefixtures("admin_user", "database")
+def test_create_admin_command_prevents_duplicate_users(runner):
     """
     Comprueba que el comando impide crear otra cuenta
     cuando ya existe un administrador.
@@ -721,10 +831,8 @@ def test_create_admin_command_prevents_duplicate_users(
     assert "Ya existe una cuenta de usuario" in result.output
 
 
-def test_create_admin_command_rejects_short_password(
-    runner,
-    database
-):
+@pytest.mark.usefixtures("database")
+def test_create_admin_command_rejects_short_password(runner):
     """
     Comprueba que el comando rechaza contraseñas
     con menos de doce caracteres.
@@ -744,10 +852,8 @@ def test_create_admin_command_rejects_short_password(
     assert "al menos 12 caracteres" in result.output
 
 
-def test_create_admin_command_rejects_long_username(
-    runner,
-    database
-):
+@pytest.mark.usefixtures("database")
+def test_create_admin_command_rejects_long_username(runner):
     """
     Comprueba que el comando rechaza nombres de usuario
     que superan los 80 caracteres.
@@ -775,10 +881,10 @@ def test_create_admin_command_rejects_duplicate_username(
     que se registra mientras se está ejecutando el comando.
     """
 
-    def create_user_during_prompt(*args, **kwargs):
+    def create_user_during_prompt(*_args, **_kwargs):
         user = User(
-            username="nuevo_admin",
-            active=True
+            username="nuevo_admin", # pyright: ignore[reportCallIssue]
+            active=True # pyright: ignore[reportCallIssue]
         )
         user.set_password("OtraPassword123!")
 
@@ -1030,10 +1136,8 @@ def test_admin_login_rate_limit_blocks_sixth_attempt(
 # VALIDACIÓN DE REDIRECCIONES
 # ============================================================
 
-def test_admin_login_allows_safe_next_redirect(
-    client,
-    admin_user
-):
+@pytest.mark.usefixtures("admin_user")
+def test_admin_login_allows_safe_next_redirect(client):
     """
     Comprueba que el inicio de sesión permite redirigir
     a una página interna indicada mediante next.
@@ -1058,12 +1162,14 @@ def test_admin_login_allows_safe_next_redirect(
 
 
 def test_is_safe_redirect_rejects_empty_target(app):
+    """Comprueba que se rechazan los destinos de redirección vacíos."""
     from app.routes.admin import is_safe_redirect
 
     with app.test_request_context():
         assert is_safe_redirect("") is False
 
 
+@pytest.mark.usefixtures("admin_user")
 @pytest.mark.parametrize(
     "target",
     [
@@ -1074,7 +1180,6 @@ def test_is_safe_redirect_rejects_empty_target(app):
 )
 def test_admin_login_rejects_external_next_redirect(
     client,
-    admin_user,
     target
 ):
     """
@@ -1180,10 +1285,10 @@ def test_delete_message_handles_database_error(
 # CIERRE Y REAPERTURA DE CONSULTAS
 # ============================================================
 
+@pytest.mark.usefixtures("frozen_time")
 def test_admin_can_close_message(
     authenticated_client,
-    database,
-    frozen_time
+    database
 ):
     """
     Comprueba que un administrador puede cerrar una consulta
@@ -1228,11 +1333,9 @@ def test_admin_can_reopen_message(
     y que la fecha de cierre vuelve a ser None.
     """
 
-    from datetime import datetime, timezone
-
     message_id = create_sample_message(
         database,
-        closed_at=datetime(2026, 10, 1, tzinfo=timezone.utc),
+        closed_at=datetime(2026, 10, 1, tzinfo=UTC),
         is_read=True
     )
 
@@ -1259,21 +1362,19 @@ def test_admin_can_reopen_message(
     assert message.is_read is True
 
 
+@pytest.mark.usefixtures("frozen_time")
 def test_admin_can_close_message_again_after_reopening(
     authenticated_client,
-    database,
-    frozen_time
+    database
 ):
     """
     Comprueba que una consulta reabierta puede cerrarse
     nuevamente y que se registra una nueva fecha de cierre.
     """
 
-    from datetime import datetime, timezone
-
     message_id = create_sample_message(
         database,
-        closed_at=datetime(2026, 10, 1, tzinfo=timezone.utc)
+        closed_at=datetime(2026, 10, 1, tzinfo=UTC)
     )
 
     csrf_token = get_csrf_token(
@@ -1334,8 +1435,6 @@ def test_toggle_message_closed_rejects_invalid_csrf(
     un token CSRF válido.
     """
 
-    from datetime import datetime, timezone
-
     message_id = create_sample_message(
         database,
         closed_at=None
@@ -1361,7 +1460,7 @@ def test_toggle_message_closed_rejects_invalid_csrf(
     # También se comprueba la protección al intentar reabrir.
     message.closed_at = datetime(
         2026, 10, 1,
-        tzinfo=timezone.utc
+        tzinfo=UTC
     )
     database.session.commit()
 
@@ -1419,14 +1518,14 @@ def test_add_calendar_months_calculates_correct_deadline(
     los finales de mes y los años bisiestos.
     """
 
-    from datetime import datetime, timezone
-
-    from app.routes.admin import add_calendar_months
+    year, month, day = initial_date
 
     initial = datetime(
-        *initial_date,
+        year,
+        month,
+        day,
         12, 30,
-        tzinfo=timezone.utc
+        tzinfo=UTC
     )
 
     result = add_calendar_months(initial, 3)
@@ -1439,7 +1538,7 @@ def test_add_calendar_months_calculates_correct_deadline(
 
     assert result.hour == 12
     assert result.minute == 30
-    assert result.tzinfo == timezone.utc
+    assert result.tzinfo == UTC
 
 
 def test_message_without_closed_at_has_no_retention_deadline():
@@ -1447,8 +1546,6 @@ def test_message_without_closed_at_has_no_retention_deadline():
     Comprueba que una consulta abierta no tiene fecha límite
     de conservación ni se considera caducada.
     """
-
-    from app.routes.admin import get_message_retention_info
 
     result = get_message_retention_info(None)
 
@@ -1462,23 +1559,16 @@ def test_message_retention_is_active_outside_warning_period():
     cuando todavía faltan más de quince días para caducar.
     """
 
-    from datetime import datetime, timezone
-
-    from app.routes.admin import (
-        add_calendar_months,
-        get_message_retention_info
-    )
-
     closed_at = datetime(
         2026, 1, 1,
-        tzinfo=timezone.utc
+        tzinfo=UTC
     )
 
     deadline = add_calendar_months(closed_at, 3)
 
     now = datetime(
         2026, 3, 1,
-        tzinfo=timezone.utc
+        tzinfo=UTC
     )
 
     result = get_message_retention_info(
@@ -1496,16 +1586,9 @@ def test_message_retention_is_expiring_within_fifteen_days():
     cuando faltan quince días o menos.
     """
 
-    from datetime import datetime, timezone, timedelta
-
-    from app.routes.admin import (
-        add_calendar_months,
-        get_message_retention_info
-    )
-
     closed_at = datetime(
         2026, 1, 1,
-        tzinfo=timezone.utc
+        tzinfo=UTC
     )
 
     deadline = add_calendar_months(closed_at, 3)
@@ -1527,16 +1610,9 @@ def test_message_retention_is_active_with_sixteen_days_remaining():
     a caducar cuando faltan exactamente dieciséis días.
     """
 
-    from datetime import datetime, timezone, timedelta
-
-    from app.routes.admin import (
-        add_calendar_months,
-        get_message_retention_info
-    )
-
     closed_at = datetime(
         2026, 1, 1,
-        tzinfo=timezone.utc
+        tzinfo=UTC
     )
 
     deadline = add_calendar_months(closed_at, 3)
@@ -1557,16 +1633,9 @@ def test_message_retention_is_expired_at_deadline():
     justo cuando alcanza su fecha límite.
     """
 
-    from datetime import datetime, timezone
-
-    from app.routes.admin import (
-        add_calendar_months,
-        get_message_retention_info
-    )
-
     closed_at = datetime(
         2026, 1, 1,
-        tzinfo=timezone.utc
+        tzinfo=UTC
     )
 
     deadline = add_calendar_months(closed_at, 3)
@@ -1586,16 +1655,9 @@ def test_message_retention_is_expired_after_deadline():
     después de superar su fecha límite.
     """
 
-    from datetime import datetime, timezone, timedelta
-
-    from app.routes.admin import (
-        add_calendar_months,
-        get_message_retention_info
-    )
-
     closed_at = datetime(
         2026, 1, 1,
-        tzinfo=timezone.utc
+        tzinfo=UTC
     )
 
     deadline = add_calendar_months(closed_at, 3)
@@ -1614,18 +1676,16 @@ def test_message_retention_is_expired_after_deadline():
 # VISUALIZACIÓN DEL ESTADO DE CONSERVACIÓN
 # ============================================================
 
+@pytest.mark.usefixtures("frozen_time")
 def test_admin_messages_list_displays_retention_information(
     authenticated_client,
-    database,
-    frozen_time
+    database
 ):
     """
     Comprueba que el listado administrativo muestra
     las fechas de cierre y los estados de conservación
     correspondientes a cada consulta.
     """
-
-    from datetime import datetime, timezone
 
     create_sample_message(
         database,
@@ -1638,7 +1698,7 @@ def test_admin_messages_list_displays_retention_information(
         subject="Consulta cerrada",
         closed_at=datetime(
             2026, 10, 1,
-            tzinfo=timezone.utc
+            tzinfo=UTC
         )
     )
 
@@ -1668,23 +1728,21 @@ def test_admin_messages_list_displays_retention_information(
     assert "Dentro del plazo" in closed_row_text
 
 
+@pytest.mark.usefixtures("frozen_time")
 def test_admin_message_detail_displays_retention_information(
     authenticated_client,
-    database,
-    frozen_time
+    database
 ):
     """
     Comprueba que el detalle de una consulta muestra
     su fecha de cierre y su estado de conservación.
     """
 
-    from datetime import datetime, timezone
-
     message_id = create_sample_message(
         database,
         closed_at=datetime(
             2026, 10, 1,
-            tzinfo=timezone.utc
+            tzinfo=UTC
         )
     )
 
@@ -1719,10 +1777,6 @@ def test_admin_can_delete_expired_messages(
     Comprueba que la eliminación masiva elimina las consultas
     cerradas cuyo plazo de conservación ya ha caducado.
     """
-
-    from datetime import datetime, timezone
-
-    from app.routes.admin import add_calendar_months
 
     now = frozen_time
 
@@ -1767,10 +1821,6 @@ def test_bulk_deletion_preserves_open_messages(
     Comprueba que la eliminación masiva nunca elimina
     consultas que continúan abiertas.
     """
-
-    from datetime import datetime, timezone
-
-    from app.routes.admin import add_calendar_months
 
     now = frozen_time
 
@@ -1817,10 +1867,6 @@ def test_bulk_deletion_preserves_messages_within_retention_period(
     Comprueba que la eliminación masiva conserva las consultas
     cerradas cuyo plazo de tres meses todavía no ha terminado.
     """
-
-    from datetime import datetime, timezone
-
-    from app.routes.admin import add_calendar_months
 
     now = frozen_time
 
@@ -1869,10 +1915,6 @@ def test_bulk_deletion_preserves_all_messages_when_none_are_expired(
     Comprueba que la eliminación masiva no elimina nada
     cuando no existen consultas caducadas.
     """
-
-    from datetime import datetime, timezone
-
-    from app.routes.admin import add_calendar_months
 
     now = frozen_time
 
@@ -1931,10 +1973,6 @@ def test_bulk_deletion_rejects_invalid_csrf(
     Comprueba que la eliminación masiva requiere
     un token CSRF válido.
     """
-
-    from datetime import datetime, timezone
-
-    from app.routes.admin import add_calendar_months
 
     now = frozen_time
 
@@ -2021,11 +2059,11 @@ def test_bulk_deletion_requires_authentication(
 # ERRORES DE BASE DE DATOS EN EL CIERRE Y REAPERTURA
 # ============================================================
 
+@pytest.mark.usefixtures("frozen_time")
 def test_toggle_message_closed_handles_database_error(
     authenticated_client,
     database,
-    monkeypatch,
-    frozen_time
+    monkeypatch
 ):
     """
     Comprueba que un error al cerrar una consulta provoca
@@ -2074,11 +2112,9 @@ def test_toggle_message_reopen_handles_database_error(
     una reversión y conserva la fecha de cierre original.
     """
 
-    from datetime import datetime, timezone
-
     original_closed_at = datetime(
         2026, 10, 1,
-        tzinfo=timezone.utc
+        tzinfo=UTC
     )
 
     message_id = create_sample_message(
@@ -2117,7 +2153,7 @@ def test_toggle_message_reopen_handles_database_error(
 
     if stored_closed_at.tzinfo is None:
         stored_closed_at = stored_closed_at.replace(
-            tzinfo=timezone.utc
+            tzinfo=UTC
         )
 
     assert stored_closed_at == original_closed_at
@@ -2137,10 +2173,6 @@ def test_bulk_deletion_handles_database_error(
     Comprueba que un error al eliminar masivamente los mensajes
     provoca una reversión y conserva todos los registros.
     """
-
-    from datetime import datetime, timezone
-
-    from app.routes.admin import add_calendar_months
 
     now = frozen_time
 

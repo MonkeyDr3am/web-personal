@@ -1,4 +1,3 @@
-
 {% extends "admin/base_admin.html" %}
 
 {% block title %}Mensaje: {{ message.subject }}{% endblock %}
@@ -58,6 +57,25 @@
             <div class="admin-message-metadata-item">
                 <strong>Estado del correo</strong>
                 <span>{{ message.email_status }}</span>
+            </div>
+
+            <div class="admin-message-metadata-item">
+                <strong>Confirmación de lectura de la política de privacidad</strong>
+
+                {% if message.privacy_notice_acknowledged %}
+                    <span class="admin-status admin-status-read">
+                        Sí, ha confirmado la lectura
+                    </span>
+                {% else %}
+                    <span class="admin-status admin-status-unread">
+                        No ha confirmado la lectura
+                    </span>
+                {% endif %}
+
+                <small>
+                    Esta confirmación corresponde a la casilla voluntaria
+                    del formulario de contacto.
+                </small>
             </div>
 
             <div class="admin-message-metadata-item">
@@ -171,7 +189,7 @@
             <form
                 method="POST"
                 action="{{ url_for('admin.toggle_message_closed', message_id=message.id) }}"
-                onsubmit="return confirm('{% if message.closed_at %}¿Quieres reabrir esta consulta? Se reiniciará el plazo de conservación cuando vuelvas a cerrarla.{% else %}¿Quieres cerrar esta consulta? Comenzará el plazo de conservación de tres meses.{% endif %}');"
+                data-confirm="{% if message.closed_at %}¿Quieres reabrir esta consulta? Se reiniciará el plazo de conservación cuando vuelvas a cerrarla.{% else %}¿Quieres cerrar esta consulta? Comenzará el plazo de conservación de tres meses.{% endif %}"
             >
                 <input
                     type="hidden"
@@ -199,7 +217,7 @@
             <form
                 method="POST"
                 action="{{ url_for('admin.delete_message', message_id=message.id) }}"
-                onsubmit="return confirm('¿Estás seguro de que quieres eliminar este mensaje? Esta acción no se puede deshacer.');"
+                data-confirm="¿Estás seguro de que quieres eliminar este mensaje? Esta acción no se puede deshacer."
             >
                 <input
                     type="hidden"

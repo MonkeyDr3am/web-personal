@@ -1,4 +1,3 @@
-
 """
 Pruebas de las rutas públicas y de administración de insignias.
 """
@@ -7,11 +6,13 @@ import re
 from datetime import date
 
 import pytest
+from flask.testing import FlaskClient
+from flask_sqlalchemy import SQLAlchemy
 
 from app.models import Badge
 
 
-def get_csrf_token(client, url):
+def get_csrf_token(client: FlaskClient, url: str) -> str:
     """
     Obtiene el token CSRF de un formulario HTML.
 
@@ -37,19 +38,19 @@ def get_csrf_token(client, url):
 
 
 @pytest.fixture
-def sample_badge(database):
+def sample_badge(database: SQLAlchemy) -> int:
     """
     Crea una insignia de ejemplo en la base de datos de pruebas.
     """
 
     badge = Badge(
-        title="Insignia de prueba",
-        issuer="Entidad de prueba",
-        platform="Coursera",
-        badge_url="https://example.com/badge",
-        image_url="https://example.com/badge.png",
-        category="Programación",
-        issued_at=date(2026, 1, 15)
+        title="Insignia de prueba", # pyright: ignore[reportCallIssue]
+        issuer="Entidad de prueba", # pyright: ignore[reportCallIssue]
+        platform="Coursera", # pyright: ignore[reportCallIssue]
+        badge_url="https://example.com/badge", # pyright: ignore[reportCallIssue]
+        image="img/badges/badge.png", # pyright: ignore[reportCallIssue]
+        category="Programación", # pyright: ignore[reportCallIssue]
+        issued_at=date(2026, 1, 15) # pyright: ignore[reportCallIssue]
     )
 
     database.session.add(badge)
@@ -58,7 +59,7 @@ def sample_badge(database):
     return badge.id
 
 
-def force_commit_failure(monkeypatch, database):
+def force_commit_failure(monkeypatch: pytest.MonkeyPatch, database: SQLAlchemy) -> None:
     """
     Simula un error al confirmar una transacción
     en la base de datos.
@@ -86,11 +87,11 @@ def test_badges_displays_existing_badges(
     """
 
     badge = Badge(
-        title="Insignia pública",
-        issuer="Coursera",
-        platform="Coursera",
-        category="Programación",
-        issued_at=date(2026, 1, 15)
+        title="Insignia pública", # pyright: ignore[reportCallIssue]
+        issuer="Coursera", # pyright: ignore[reportCallIssue]
+        platform="Coursera", # pyright: ignore[reportCallIssue]
+        category="Programación", # pyright: ignore[reportCallIssue]
+        issued_at=date(2026, 1, 15) # pyright: ignore[reportCallIssue]
     )
 
     database.session.add(badge)
@@ -112,15 +113,15 @@ def test_badges_displays_newest_issued_first(
     """
 
     old_badge = Badge(
-        title="Insignia antigua",
-        issuer="Coursera",
-        issued_at=date(2024, 1, 10)
+        title="Insignia antigua", # pyright: ignore[reportCallIssue]
+        issuer="Coursera", # pyright: ignore[reportCallIssue]
+        issued_at=date(2024, 1, 10) # pyright: ignore[reportCallIssue]
     )
 
     new_badge = Badge(
-        title="Insignia reciente",
-        issuer="Coursera",
-        issued_at=date(2026, 5, 20)
+        title="Insignia reciente", # pyright: ignore[reportCallIssue]
+        issuer="Coursera", # pyright: ignore[reportCallIssue]
+        issued_at=date(2026, 5, 20) # pyright: ignore[reportCallIssue]
     )
 
     database.session.add_all([
@@ -137,6 +138,36 @@ def test_badges_displays_newest_issued_first(
     assert response.status_code == 200
     assert html.index("Insignia reciente") < html.index(
         "Insignia antigua"
+    )
+
+
+def test_badges_displays_local_badge_image(
+    client,
+    database
+):
+    """
+    Comprueba que las imágenes locales de las insignias
+    se muestran correctamente en la página pública.
+    """
+
+    badge = Badge(
+        title="Insignia con imagen local", # pyright: ignore[reportCallIssue]
+        issuer="Coursera", # pyright: ignore[reportCallIssue]
+        image="img/badges/badge.png", # pyright: ignore[reportCallIssue]
+        issued_at=date(2026, 1, 15) # pyright: ignore[reportCallIssue]
+    )
+
+    database.session.add(badge)
+    database.session.commit()
+
+    response = client.get("/badges")
+
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert (
+        '/static/img/badges/badge.png'
+        in html
     )
 
 
@@ -199,7 +230,10 @@ def test_authenticated_admin_can_access_new_badge_form(
 # ============================================================
 
 def test_badge_repr():
-    badge = Badge(title="Python")
+    """Comprueba la representación textual de Badge."""
+
+    badge = Badge(title="Python") # pyright: ignore[reportCallIssue]
+
     assert repr(badge) == "<Badge Python>"
 
 
@@ -207,10 +241,8 @@ def test_badge_repr():
 # CREACIÓN DE INSIGNIAS
 # ============================================================
 
-def test_create_badge_saves_data_correctly(
-    authenticated_client,
-    database
-):
+@pytest.mark.usefixtures("database")
+def test_create_badge_saves_data_correctly(authenticated_client):
     """
     Comprueba que se puede crear una insignia y que sus datos
     se almacenan correctamente en la base de datos.
@@ -229,7 +261,7 @@ def test_create_badge_saves_data_correctly(
             "issuer": "Coursera",
             "platform": "Coursera",
             "badge_url": "https://example.com/new-badge",
-            "image_url": "https://example.com/new-badge.png",
+            "image": "img/badges/new-badge.png",
             "category": "Desarrollo web",
             "issued_at": "2026-03-15",
             "submit": "Guardar"
@@ -245,15 +277,13 @@ def test_create_badge_saves_data_correctly(
     assert badge.issuer == "Coursera"
     assert badge.platform == "Coursera"
     assert badge.badge_url == "https://example.com/new-badge"
-    assert badge.image_url == "https://example.com/new-badge.png"
+    assert badge.image == "img/badges/new-badge.png"
     assert badge.category == "Desarrollo web"
     assert badge.issued_at == date(2026, 3, 15)
 
 
-def test_create_badge_normalizes_optional_fields(
-    authenticated_client,
-    database
-):
+@pytest.mark.usefixtures("database")
+def test_create_badge_normalizes_optional_fields(authenticated_client):
     """
     Comprueba que los espacios y campos opcionales vacíos
     se procesan correctamente al crear una insignia.
@@ -272,7 +302,7 @@ def test_create_badge_normalizes_optional_fields(
             "issuer": " Coursera ",
             "platform": "",
             "badge_url": "",
-            "image_url": "",
+            "image": "",
             "category": "",
             "issued_at": "",
             "submit": "Guardar"
@@ -288,11 +318,12 @@ def test_create_badge_normalizes_optional_fields(
     assert badge.issuer == "Coursera"
     assert badge.platform is None
     assert badge.badge_url is None
-    assert badge.image_url is None
+    assert badge.image is None
     assert badge.category is None
     assert badge.issued_at is None
 
 
+@pytest.mark.usefixtures("database")
 @pytest.mark.parametrize(
     "form_data",
     [
@@ -316,7 +347,6 @@ def test_create_badge_normalizes_optional_fields(
 )
 def test_create_badge_rejects_invalid_required_fields(
     authenticated_client,
-    database,
     form_data
 ):
     """
@@ -342,21 +372,11 @@ def test_create_badge_rejects_invalid_required_fields(
     assert Badge.query.count() == 0
 
 
-@pytest.mark.parametrize(
-    "field",
-    [
-        "badge_url",
-        "image_url"
-    ]
-)
-def test_create_badge_rejects_invalid_urls(
-    authenticated_client,
-    database,
-    field
-):
+@pytest.mark.usefixtures("database")
+def test_create_badge_rejects_invalid_urls(authenticated_client):
     """
     Comprueba que el formulario rechaza URL incorrectas
-    tanto para la insignia como para su imagen.
+    para la insignia.
     """
 
     csrf_token = get_csrf_token(
@@ -370,7 +390,7 @@ def test_create_badge_rejects_invalid_urls(
             "csrf_token": csrf_token,
             "title": "Insignia con URL incorrecta",
             "issuer": "Coursera",
-            field: "esto-no-es-una-url",
+            "badge_url": "esto-no-es-una-url",
             "submit": "Guardar"
         }
     )
@@ -379,10 +399,67 @@ def test_create_badge_rejects_invalid_urls(
     assert Badge.query.count() == 0
 
 
-def test_create_badge_rejects_invalid_date(
+@pytest.mark.usefixtures("database")
+@pytest.mark.parametrize(
+    "image",
+    [
+        # No se permiten URL externas.
+        "https://example.com/badge.png",
+
+        # No se permiten rutas fuera del directorio autorizado.
+        "img/other/badge.png",
+
+        # No se permiten rutas absolutas.
+        "/img/badges/badge.png",
+
+        # No se permiten segmentos de navegación.
+        "img/badges/../badge.png",
+
+        # No se permiten subdirectorios.
+        "img/badges/subfolder/badge.png",
+
+        # No se permiten barras invertidas.
+        "img/badges\\badge.png",
+
+        # No se permiten extensiones no admitidas.
+        "img/badges/badge.svg"
+    ]
+)
+def test_create_badge_rejects_invalid_image_paths(
     authenticated_client,
-    database
+    image
 ):
+    """
+    Comprueba que el formulario rechaza rutas de imágenes
+    que no cumplen las condiciones de seguridad.
+    """
+
+    csrf_token = get_csrf_token(
+        authenticated_client,
+        "/admin/badges/new"
+    )
+
+    response = authenticated_client.post(
+        "/admin/badges/new",
+        data={
+            "csrf_token": csrf_token,
+            "title": "Insignia con imagen incorrecta",
+            "issuer": "Coursera",
+            "platform": "Coursera",
+            "badge_url": "https://example.com/badge",
+            "image": image,
+            "category": "Programación",
+            "issued_at": "2026-01-15",
+            "submit": "Guardar"
+        }
+    )
+
+    assert response.status_code == 200
+    assert Badge.query.count() == 0
+
+
+@pytest.mark.usefixtures("database")
+def test_create_badge_rejects_invalid_date(authenticated_client):
     """
     Comprueba que el formulario rechaza una fecha
     que no cumple el formato esperado.
@@ -406,6 +483,76 @@ def test_create_badge_rejects_invalid_date(
 
     assert response.status_code == 200
     assert Badge.query.count() == 0
+
+
+@pytest.mark.usefixtures("database")
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        # Nombre.
+        ("title", "Insignia\nmaliciosa"),
+        ("title", "Insignia\r\nmaliciosa"),
+        ("title", "Insignia\tde prueba"),
+
+        # Organización emisora.
+        ("issuer", "Entidad\nmaliciosa"),
+        ("issuer", "Entidad\r\nmaliciosa"),
+        ("issuer", "Entidad\temisora"),
+
+        # Plataforma.
+        ("platform", "Coursera\nmalicioso"),
+        ("platform", "Coursera\r\nmalicioso"),
+        ("platform", "Coursera\tprueba"),
+
+        # URL de la insignia.
+        ("badge_url", "https://\nexample.com/badge"),
+        ("badge_url", "https://example.com\r\n/badge"),
+
+        # Ruta local de la imagen.
+        ("image", "img/badges\n/badge.png"),
+        ("image", "img/badges/\r\nbadge.png"),
+        ("image", "img/badges/badge\t.png"),
+
+        # Categoría.
+        ("category", "Programación\nmaliciosa"),
+        ("category", "Programación\r\nmaliciosa"),
+        ("category", "Programación\tweb")
+    ]
+)
+def test_badge_rejects_control_characters(
+    authenticated_client,
+    field,
+    value
+):
+    """
+    Comprueba que se rechazan caracteres de control
+    en los campos de texto del formulario de insignias.
+    """
+
+    csrf_token = get_csrf_token(authenticated_client, "/admin/badges/new")
+
+    data = {
+        "title": "Insignia de prueba",
+        "issuer": "Entidad de prueba",
+        "platform": "Coursera",
+        "badge_url": "https://example.com/badge",
+        "image": "img/badges/badge.png",
+        "category": "Programación",
+        "issued_at": "2026-01-15",
+        "csrf_token": csrf_token,
+        "submit": "Guardar insignia"
+    }
+
+    data[field] = value
+
+    response = authenticated_client.post(
+        "/admin/badges/new",
+        data=data
+    )
+
+    assert response.status_code == 200
+    assert Badge.query.count() == 0
+    assert b"El campo contiene caracteres no permitidos." in response.data
 
 
 # ============================================================
@@ -437,7 +584,7 @@ def test_edit_badge_updates_data_correctly(
             "issuer": "IBM",
             "platform": "Coursera",
             "badge_url": "https://example.com/updated-badge",
-            "image_url": "https://example.com/updated.png",
+            "image": "img/badges/updated-badge.png",
             "category": "Inteligencia artificial",
             "issued_at": "2026-06-10",
             "submit": "Guardar"
@@ -457,7 +604,7 @@ def test_edit_badge_updates_data_correctly(
     assert badge.badge_url == (
         "https://example.com/updated-badge"
     )
-    assert badge.image_url == "https://example.com/updated.png"
+    assert badge.image == "img/badges/updated-badge.png"
     assert badge.category == "Inteligencia artificial"
     assert badge.issued_at == date(2026, 6, 10)
 
@@ -577,18 +724,48 @@ def test_nonexistent_badge_returns_404(
 # VALIDACIÓN DE SEGURIDAD
 # ============================================================
 
+def test_validate_badge_image_accepts_relative_path():
+    """
+    Comprueba que el validador acepta una ruta relativa
+    válida para la imagen de una insignia.
+    """
+
+    from types import SimpleNamespace
+
+    from app.forms.badge import validate_badge_image
+
+    field = SimpleNamespace(
+        data="img/badges/insignia.png"
+    )
+
+    validate_badge_image(None, field)
+
+
+def test_validate_badge_image_accepts_empty_value():
+    """
+    Comprueba que el validador permite dejar vacía
+    la imagen de una insignia.
+    """
+
+    from types import SimpleNamespace
+
+    from app.forms.badge import validate_badge_image
+
+    field = SimpleNamespace(data="")
+
+    validate_badge_image(None, field)
+
+
+@pytest.mark.usefixtures("database")
 @pytest.mark.parametrize(
     ("field", "value"),
     [
         ("badge_url", "javascript:alert(1)"),
-        ("badge_url", "data:text/html,test"),
-        ("image_url", "javascript:alert(1)"),
-        ("image_url", "data:text/html,test")
+        ("badge_url", "data:text/html,test")
     ]
 )
 def test_create_badge_rejects_dangerous_url_schemes(
     authenticated_client,
-    database,
     field,
     value
 ):
@@ -685,10 +862,8 @@ def test_badge_mutations_reject_invalid_csrf(
     assert Badge.query.count() == 1
 
 
-def test_badge_escapes_xss_when_displaying_content(
-    authenticated_client,
-    database
-):
+@pytest.mark.usefixtures("database")
+def test_badge_escapes_xss_when_displaying_content(authenticated_client):
     """
     Comprueba que los datos de una insignia se almacenan
     sin modificar, pero se muestran escapados en HTML.

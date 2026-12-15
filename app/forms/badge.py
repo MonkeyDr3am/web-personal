@@ -1,22 +1,26 @@
-
 """
 Formulario para crear y editar insignias y certificaciones.
 """
 
 from flask_wtf import FlaskForm
-from wtforms import (
-    DateField,
-    StringField,
-    SubmitField
-)
-from wtforms.validators import (
-    DataRequired,
-    Length,
-    Optional,
-    URL
-)
+from wtforms import DateField, StringField, SubmitField
+from wtforms.validators import URL, DataRequired, Length, Optional
 
 from app.forms.filters import strip_filter
+from app.forms.validators import reject_control_characters, validate_local_image_path
+
+
+def validate_badge_image(form, field) -> None:
+    """
+    Comprueba que la imagen sea una ruta relativa válida
+    dentro de app/static/img/badges/.
+    """
+
+    validate_local_image_path(
+        form,
+        field,
+        prefix="img/badges/"
+    )
 
 
 class BadgeForm(FlaskForm):
@@ -29,7 +33,8 @@ class BadgeForm(FlaskForm):
             DataRequired(
                 message="Introduce el nombre de la insignia o certificación."
             ),
-            Length(max=200)
+            Length(max=200),
+            reject_control_characters
         ]
     )
 
@@ -40,7 +45,8 @@ class BadgeForm(FlaskForm):
             DataRequired(
                 message="Introduce la organización emisora."
             ),
-            Length(max=150)
+            Length(max=150),
+            reject_control_characters
         ]
     )
 
@@ -49,7 +55,8 @@ class BadgeForm(FlaskForm):
         filters=[strip_filter],
         validators=[
             Optional(),
-            Length(max=100)
+            Length(max=100),
+            reject_control_characters
         ]
     )
 
@@ -59,23 +66,22 @@ class BadgeForm(FlaskForm):
         validators=[
             Optional(),
             Length(max=500),
+            reject_control_characters,
             URL(
                 message="Introduce una URL válida.",
-                schemes=["http", "https"]
+                schemes=["http", "https"]  # pyright: ignore[reportCallIssue]
             )
         ]
     )
 
-    image_url = StringField(
-        "URL de la imagen",
+    image = StringField(
+        "Imagen de la insignia",
         filters=[strip_filter],
         validators=[
             Optional(),
-            Length(max=500),
-            URL(
-                message="Introduce una URL válida.",
-                schemes=["http", "https"]
-            )
+            Length(max=255),
+            reject_control_characters,
+            validate_badge_image
         ]
     )
 
@@ -84,7 +90,8 @@ class BadgeForm(FlaskForm):
         filters=[strip_filter],
         validators=[
             Optional(),
-            Length(max=100)
+            Length(max=100),
+            reject_control_characters
         ]
     )
 

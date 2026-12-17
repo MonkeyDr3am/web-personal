@@ -1,12 +1,12 @@
-# Mi espacio digital — Web personal y portfolio
+# 🌐 Mi espacio digital — Web personal y portfolio
 
 Aplicación web personal desarrollada con **Python y Flask**, diseñada para presentar proyectos, mostrar insignias y certificaciones profesionales, compartir información sobre el desarrollo de la propia web y facilitar el contacto profesional.
 
 El proyecto incluye un panel privado de administración, persistencia de datos mediante SQLite, notificaciones por correo electrónico y distintas medidas de seguridad. También incorpora pruebas automatizadas y herramientas auxiliares para el mantenimiento del proyecto.
 
-## Características principales
+## ✨ Características principales
 
-### Sitio web público
+### 🖥️ Sitio web público
 
 - **Página de inicio:** presentación y acceso a las distintas secciones.
 - **Portfolio:** exposición de proyectos, tecnologías utilizadas, categorías y enlaces a repositorios o demostraciones.
@@ -17,7 +17,7 @@ El proyecto incluye un panel privado de administración, persistencia de datos m
 - **Diseño adaptable:** interfaz responsive para distintos tamaños de pantalla.
 - **Tema claro y oscuro:** selección manual con persistencia de la preferencia del usuario y compatibilidad con la preferencia del sistema operativo.
 
-### Panel de administración
+### 🔐 Panel de administración
 
 Panel privado protegido mediante autenticación, desde el que es posible:
 
@@ -29,7 +29,7 @@ Panel privado protegido mediante autenticación, desde el que es posible:
 - Eliminar mensajes individualmente.
 - Eliminar manualmente los mensajes cuyo periodo de conservación haya finalizado.
 
-### Gestión de mensajes y notificaciones
+### 📩 Gestión de mensajes y notificaciones
 
 - Almacenamiento de los mensajes recibidos en SQLite.
 - Envío de notificaciones por correo electrónico mediante **Resend**.
@@ -39,7 +39,7 @@ Panel privado protegido mediante autenticación, desde el que es posible:
 - Eliminación manual, sin borrado automático programado.
 - Las consultas abiertas no se incluyen en la eliminación por caducidad.
 
-### Seguridad
+### 🛡️ Seguridad
 
 El proyecto incorpora diferentes medidas de protección:
 
@@ -55,7 +55,7 @@ El proyecto incorpora diferentes medidas de protección:
 - Protección frente al almacenamiento en caché de páginas privadas.
 - Configuración explícita de confianza en cabeceras de proxy.
 
-## Tecnologías utilizadas
+## 🧰 Tecnologías utilizadas
 
 | Tecnología              | Utilización                                    |
 | ----------------------- | ---------------------------------------------- |
@@ -75,7 +75,7 @@ El proyecto incorpora diferentes medidas de protección:
 | python-dotenv           | Gestión de variables de entorno                |
 | Git / GitHub            | Control de versiones y alojamiento del código  |
 
-### Herramientas de desarrollo y calidad
+### 🧪 Herramientas de desarrollo y calidad
 
 - **pytest:** pruebas automatizadas.
 - **Beautiful Soup:** inspección de HTML en pruebas.
@@ -85,7 +85,7 @@ El proyecto incorpora diferentes medidas de protección:
 - **GitHub Linguist:** análisis del lenguaje y estadísticas del repositorio.
 - **GPG:** cifrado de copias de seguridad.
 
-## Estructura del proyecto
+## 📁 Estructura del proyecto
 
 ```text
 web-personal/
@@ -118,9 +118,9 @@ web-personal/
 └── README.md
 ```
 
-## Instalación y ejecución local
+## ⚙️ Instalación y ejecución local
 
-### Requisitos previos
+### 📋 Requisitos previos
 
 - Python 3.11 o superior.
 - pip.
@@ -128,14 +128,14 @@ web-personal/
 
 Se recomienda utilizar un entorno virtual para aislar las dependencias del proyecto.
 
-### 1. Clonar el repositorio
+### 1. 📥 Clonar el repositorio
 
 ```bash
 git clone https://github.com/TU_USUARIO/TU_REPOSITORIO.git
 cd TU_REPOSITORIO
 ```
 
-### 2. Crear y activar el entorno virtual
+### 2. 🐍 Crear y activar el entorno virtual
 
 En Linux y macOS:
 
@@ -151,7 +151,7 @@ py -m venv .venv
 .venv\Scripts\activate
 ```
 
-### 3. Instalar las dependencias
+### 3. 📦 Instalar las dependencias
 
 Para instalar las dependencias de desarrollo, incluidas las necesarias para ejecutar las pruebas:
 
@@ -165,7 +165,7 @@ Si únicamente se necesitan las dependencias de la aplicación:
 pip install -r requirements.txt
 ```
 
-### 4. Configurar las variables de entorno
+### 4. 🔑 Configurar las variables de entorno
 
 Crear el archivo `.env` a partir de la plantilla:
 
@@ -205,7 +205,7 @@ Los valores de seguridad deben configurarse de acuerdo con el entorno. En produc
 
 La configuración de Resend es necesaria para enviar notificaciones por correo. El formulario puede guardar los mensajes en la base de datos aunque no se pueda enviar una notificación.
 
-### 5. Aplicar las migraciones
+### 5. 🗄️ Aplicar las migraciones
 
 Con las dependencias instaladas y las variables de entorno configuradas:
 
@@ -215,7 +215,7 @@ flask --app run.py db upgrade
 
 El repositorio ya incluye el historial de migraciones, por lo que no es necesario inicializar uno nuevo.
 
-### 6. Crear la cuenta de administración
+### 6. 👤 Crear la cuenta de administración
 
 ```bash
 flask --app run.py create-admin
@@ -223,7 +223,7 @@ flask --app run.py create-admin
 
 El comando solicita un nombre de usuario y una contraseña, y permite crear la cuenta inicial de administración.
 
-### 7. Ejecutar la aplicación
+### 7. 🚀 Ejecutar la aplicación
 
 ```bash
 python run.py
@@ -241,7 +241,7 @@ El panel de administración se encuentra en:
 http://127.0.0.1:5000/admin/login
 ```
 
-## Pruebas automatizadas
+## ✅ Pruebas automatizadas
 
 El proyecto dispone de una suite de pruebas con pytest que cubre las rutas públicas, la administración, los formularios, la autenticación, la gestión de mensajes y las medidas de seguridad.
 
@@ -257,7 +257,7 @@ Para obtener un informe de cobertura:
 python -m pytest --cov=app --cov-report=term-missing
 ```
 
-## Scripts auxiliares
+## 🔧 Scripts auxiliares
 
 El repositorio incluye herramientas para tareas de mantenimiento:
 
@@ -267,7 +267,7 @@ El repositorio incluye herramientas para tareas de mantenimiento:
 
 Para utilizar las herramientas de copias de seguridad se necesita tener GPG instalado. También hay que comprobar que la ruta de la base de datos configurada coincide con la que utiliza el script de copia de seguridad.
 
-## Despliegue
+## 🌍 Despliegue
 
 La aplicación está preparada para ejecutarse en un entorno de producción compatible con Flask y WSGI.
 
@@ -280,11 +280,11 @@ La configuración de producción debe incluir, entre otras medidas:
 - Cabeceras de seguridad adaptadas al entorno.
 - Variables de entorno independientes de las incluidas en el repositorio.
 
-## Autor
+## 👨‍💻 Autor
 
 Desarrollado como proyecto personal para presentar trabajos, conocimientos y certificaciones, así como para practicar y demostrar el desarrollo de aplicaciones web con Python y Flask.
 
-## Licencia
+## 📄 Licencia
 
 Este proyecto está distribuido bajo los términos de la licencia MIT.
 Consulta el archivo [LICENSE](LICENSE) para conocer las condiciones de uso, modificación y distribución.

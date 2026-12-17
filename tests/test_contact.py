@@ -5,6 +5,7 @@ Pruebas del formulario público de contacto y del servicio de correo.
 import re
 
 import pytest
+from flask import Flask
 from flask.testing import FlaskClient
 from flask_sqlalchemy import SQLAlchemy
 
@@ -70,7 +71,7 @@ def force_commit_failure(monkeypatch: pytest.MonkeyPatch, database: SQLAlchemy) 
 # REPRESENTACIÓN DE MENSAJES
 # ============================================================
 
-def test_message_repr():
+def test_message_repr() -> None:
     """Comprueba la representación textual de Message."""
 
     message = Message(id=1, subject="Consulta") # pyright: ignore[reportCallIssue]
@@ -82,7 +83,7 @@ def test_message_repr():
 # VISUALIZACIÓN DEL FORMULARIO
 # ============================================================
 
-def test_contact_page_returns_200(client):
+def test_contact_page_returns_200(client: FlaskClient) -> None:
     """
     Comprueba que la página de contacto se muestra correctamente.
     """
@@ -93,7 +94,7 @@ def test_contact_page_returns_200(client):
     assert response.content_type.startswith("text/html")
 
 
-def test_contact_page_does_not_consume_rate_limit(client):
+def test_contact_page_does_not_consume_rate_limit(client: FlaskClient) -> None:
     """
     Comprueba que consultar el formulario no consume
     el límite de envíos por hora.
@@ -104,7 +105,7 @@ def test_contact_page_does_not_consume_rate_limit(client):
         assert response.status_code == 200
 
 
-def test_contact_privacy_checkbox_is_unchecked_by_default(client):
+def test_contact_privacy_checkbox_is_unchecked_by_default(client: FlaskClient) -> None:
     """
     Comprueba que la casilla de información de privacidad
     aparece inicialmente desmarcada.
@@ -138,9 +139,9 @@ def test_contact_privacy_checkbox_is_unchecked_by_default(client):
 
 @pytest.mark.usefixtures("database")
 def test_contact_rejects_empty_fields(
-    client,
-    monkeypatch
-):
+    client: FlaskClient,
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
     """
     Comprueba que no se acepta un formulario con campos vacíos.
     """
@@ -169,9 +170,9 @@ def test_contact_rejects_empty_fields(
 
 @pytest.mark.usefixtures("database")
 def test_contact_rejects_invalid_email(
-    client,
-    monkeypatch
-):
+    client: FlaskClient,
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
     """
     Comprueba que se rechazan direcciones de correo incorrectas.
     """
@@ -206,11 +207,11 @@ def test_contact_rejects_invalid_email(
     ]
 )
 def test_contact_rejects_fields_exceeding_maximum_length(
-    client,
-    monkeypatch,
-    field,
-    value
-):
+    client: FlaskClient,
+    monkeypatch: pytest.MonkeyPatch,
+    field: str,
+    value: str
+) -> None:
     """
     Comprueba que los campos respetan sus límites de longitud.
     """
@@ -240,9 +241,9 @@ def test_contact_rejects_fields_exceeding_maximum_length(
 
 @pytest.mark.usefixtures("database")
 def test_contact_rejects_post_without_csrf_token(
-    client,
-    monkeypatch
-):
+    client: FlaskClient,
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
     """
     Comprueba que se rechazan los envíos sin token CSRF.
     """
@@ -268,9 +269,9 @@ def test_contact_rejects_post_without_csrf_token(
 
 @pytest.mark.usefixtures("database")
 def test_contact_rejects_invalid_csrf_token(
-    client,
-    monkeypatch
-):
+    client: FlaskClient,
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
     """
     Comprueba que se rechazan los tokens CSRF incorrectos.
     """
@@ -301,9 +302,9 @@ def test_contact_rejects_invalid_csrf_token(
 
 @pytest.mark.usefixtures("database")
 def test_contact_saves_message_in_database(
-    client,
-    monkeypatch
-):
+    client: FlaskClient,
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
     """
     Comprueba que un mensaje válido se guarda en SQLite.
     """
@@ -333,9 +334,9 @@ def test_contact_saves_message_in_database(
 
 @pytest.mark.usefixtures("database")
 def test_contact_strips_whitespace_from_fields(
-    client,
-    monkeypatch
-):
+    client: FlaskClient,
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
     """
     Comprueba que se eliminan los espacios sobrantes
     al principio y al final de los campos.
@@ -376,9 +377,9 @@ def test_contact_strips_whitespace_from_fields(
 
 @pytest.mark.usefixtures("database")
 def test_contact_saves_privacy_acknowledgement_as_false(
-    client,
-    monkeypatch
-):
+    client: FlaskClient,
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
     """
     Comprueba que se guarda False cuando el visitante
     envía el formulario sin marcar la casilla de privacidad.
@@ -407,9 +408,9 @@ def test_contact_saves_privacy_acknowledgement_as_false(
 
 @pytest.mark.usefixtures("database")
 def test_contact_saves_privacy_acknowledgement_as_true(
-    client,
-    monkeypatch
-):
+    client: FlaskClient,
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
     """
     Comprueba que se guarda True cuando el visitante
     marca la casilla de privacidad.
@@ -445,9 +446,9 @@ def test_contact_saves_privacy_acknowledgement_as_true(
 
 @pytest.mark.usefixtures("database")
 def test_contact_marks_email_as_sent(
-    client,
-    monkeypatch
-):
+    client: FlaskClient,
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
     """
     Comprueba que el estado del correo pasa a sent
     cuando el servicio de notificación tiene éxito.
@@ -479,9 +480,9 @@ def test_contact_marks_email_as_sent(
 
 @pytest.mark.usefixtures("database")
 def test_contact_marks_email_as_failed(
-    client,
-    monkeypatch
-):
+    client: FlaskClient,
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
     """
     Comprueba que el mensaje se conserva en SQLite
     cuando falla el envío de la notificación.
@@ -514,9 +515,9 @@ def test_contact_marks_email_as_failed(
 
 @pytest.mark.usefixtures("database")
 def test_contact_does_not_lose_message_when_email_fails(
-    client,
-    monkeypatch
-):
+    client: FlaskClient,
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
     """
     Comprueba que un fallo de Resend no provoca
     la pérdida del mensaje de contacto.
@@ -540,9 +541,9 @@ def test_contact_does_not_lose_message_when_email_fails(
 
 @pytest.mark.usefixtures("database")
 def test_contact_preserves_message_when_email_service_raises(
-    client,
-    monkeypatch
-):
+    client: FlaskClient,
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
     """
     Comprueba que el mensaje se conserva en SQLite
     cuando ocurre un error inesperado
@@ -579,10 +580,10 @@ def test_contact_preserves_message_when_email_service_raises(
 
 @pytest.mark.usefixtures("database")
 def test_contact_escapes_xss_when_displaying_message(
-    client,
-    authenticated_client,
-    monkeypatch
-):
+    client: FlaskClient,
+    authenticated_client: FlaskClient,
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
     """
     Comprueba que un contenido potencialmente malicioso
     se conserva en SQLite, pero se escapa al mostrarlo
@@ -649,10 +650,10 @@ def test_contact_escapes_xss_when_displaying_message(
     ]
 )
 def test_contact_rejects_control_characters(
-    client,
-    field,
-    value
-):
+    client: FlaskClient,
+    field: str,
+    value: str
+) -> None:
     """
     Comprueba que se rechazan caracteres de control
     en nombre, correo electrónico y asunto.
@@ -678,9 +679,9 @@ def test_contact_rejects_control_characters(
 
 @pytest.mark.usefixtures("database")
 def test_contact_rate_limit_allows_five_submissions(
-    client,
-    monkeypatch
-):
+    client: FlaskClient,
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
     """
     Comprueba que se permiten cinco envíos válidos
     desde una misma dirección IP.
@@ -706,9 +707,9 @@ def test_contact_rate_limit_allows_five_submissions(
 
 @pytest.mark.usefixtures("database")
 def test_contact_rate_limit_blocks_sixth_submission(
-    client,
-    monkeypatch
-):
+    client: FlaskClient,
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
     """
     Comprueba que el sexto envío dentro de la hora
     es rechazado con un error HTTP 429.
@@ -742,9 +743,7 @@ def test_contact_rate_limit_blocks_sixth_submission(
 # SERVICIO DE CORREO
 # ============================================================
 
-def test_email_service_returns_false_without_configuration(
-    app
-):
+def test_email_service_returns_false_without_configuration(app: Flask) -> None:
     """
     Comprueba que el servicio de correo devuelve False
     cuando no existe una configuración válida de Resend.
@@ -770,9 +769,9 @@ def test_email_service_returns_false_without_configuration(
 
 
 def test_email_service_escapes_html_content(
-    app,
-    monkeypatch
-):
+    app: Flask,
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
     """
     Comprueba que el contenido HTML se escapa
     antes de enviarse mediante Resend.
@@ -818,9 +817,9 @@ def test_email_service_escapes_html_content(
 
 
 def test_email_service_handles_resend_exception(
-    app,
-    monkeypatch
-):
+    app: Flask,
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
     """
     Comprueba que el servicio devuelve False cuando
     Resend produce una excepción durante el envío.
@@ -859,10 +858,10 @@ def test_email_service_handles_resend_exception(
 # ============================================================
 
 def test_contact_handles_database_save_error(
-    client,
-    database,
-    monkeypatch
-):
+    client: FlaskClient,
+    database: SQLAlchemy,
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
     """
     Comprueba que un error al guardar un mensaje
     de contacto provoca una reversión de la transacción.
@@ -890,10 +889,10 @@ def test_contact_handles_database_save_error(
 
 
 def test_contact_handles_email_status_update_error(
-    client,
-    database,
-    monkeypatch
-):
+    client: FlaskClient,
+    database: SQLAlchemy,
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
     """
     Comprueba que, si falla la actualización del estado
     del correo, el mensaje original permanece guardado.

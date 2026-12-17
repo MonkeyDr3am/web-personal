@@ -2,8 +2,11 @@
 Pruebas de las cabeceras de seguridad HTTP.
 """
 
+from flask import Flask, abort
+from flask.testing import FlaskClient
 
-def test_security_headers_are_present(client):
+
+def test_security_headers_are_present(client: FlaskClient) -> None:
     """Comprueba que se envían las cabeceras de seguridad."""
 
     response = client.get("/")
@@ -41,7 +44,7 @@ def test_security_headers_are_present(client):
     assert response.headers.get("Expires") is None
 
 
-def test_csp_is_enabled_in_report_only_mode(client):
+def test_csp_is_enabled_in_report_only_mode(client: FlaskClient) -> None:
     """Comprueba que CSP funciona en modo Report-Only."""
 
     response = client.get("/")
@@ -69,7 +72,7 @@ def test_csp_is_enabled_in_report_only_mode(client):
     )
 
 
-def test_csp_is_present_on_admin_login(client):
+def test_csp_is_present_on_admin_login(client: FlaskClient) -> None:
     """Comprueba las cabeceras en la página de acceso administrativo."""
 
     response = client.get("/admin/login")
@@ -90,7 +93,7 @@ def test_csp_is_present_on_admin_login(client):
     assert response.headers.get("Expires") == "0"
 
 
-def test_authenticated_admin_pages_disable_cache(authenticated_client):
+def test_authenticated_admin_pages_disable_cache(authenticated_client: FlaskClient) -> None:
     """Comprueba que las páginas del administrador no se almacenan en caché."""
 
     response = authenticated_client.get("/admin/")
@@ -106,10 +109,11 @@ def test_authenticated_admin_pages_disable_cache(authenticated_client):
     assert response.headers.get("Expires") == "0"
 
 
-def test_custom_403_page_includes_security_headers(client, app):
+def test_custom_403_page_includes_security_headers(
+    client: FlaskClient,
+    app: Flask
+) -> None:
     """Comprueba las cabeceras de seguridad en el error 403."""
-
-    from flask import abort
 
     app.add_url_rule(
         "/test-security-error-403",
@@ -131,7 +135,7 @@ def test_custom_403_page_includes_security_headers(client, app):
     )
 
 
-def test_security_headers_are_present_on_not_found_response(client):
+def test_security_headers_are_present_on_not_found_response(client: FlaskClient) -> None:
     """Comprueba que las cabeceras también se envían en errores 404."""
 
     response = client.get("/pagina-inexistente")
@@ -149,10 +153,11 @@ def test_security_headers_are_present_on_not_found_response(client):
     )
 
 
-def test_custom_429_page_includes_security_headers(client, app):
+def test_custom_429_page_includes_security_headers(
+    client: FlaskClient,
+    app: Flask
+) -> None:
     """Comprueba las cabeceras de seguridad en el error 429."""
-
-    from flask import abort
 
     app.add_url_rule(
         "/test-security-error-429",
@@ -174,10 +179,11 @@ def test_custom_429_page_includes_security_headers(client, app):
     )
 
 
-def test_custom_500_page_includes_security_headers(client, app):
+def test_custom_500_page_includes_security_headers(
+    client: FlaskClient,
+    app: Flask
+) -> None:
     """Comprueba que el error 500 conserva las cabeceras de seguridad."""
-
-    from flask import abort
 
     app.add_url_rule(
         "/test-security-error-500",
@@ -199,7 +205,7 @@ def test_custom_500_page_includes_security_headers(client, app):
     )
 
 
-def test_csp_can_be_switched_to_enforcing_mode(client):
+def test_csp_can_be_switched_to_enforcing_mode(client: FlaskClient) -> None:
     """Comprueba que CSP puede activarse en modo de bloqueo real."""
 
     client.application.config["CSP_REPORT_ONLY"] = False
@@ -217,7 +223,7 @@ def test_csp_can_be_switched_to_enforcing_mode(client):
     )
 
 
-def test_csp_defaults_to_report_only_mode(client):
+def test_csp_defaults_to_report_only_mode(client: FlaskClient) -> None:
     """Comprueba que Report-Only es el modo predeterminado."""
 
     response = client.get("/")
@@ -233,7 +239,7 @@ def test_csp_defaults_to_report_only_mode(client):
     )
 
 
-def test_hsts_is_not_enabled_during_testing(client):
+def test_hsts_is_not_enabled_during_testing(client: FlaskClient) -> None:
     """Comprueba que HSTS no se envía durante las pruebas."""
 
     client.application.config["HSTS_ENABLED"] = True
@@ -249,7 +255,7 @@ def test_hsts_is_not_enabled_during_testing(client):
     )
 
 
-def test_hsts_is_enabled_for_secure_non_testing_requests(client):
+def test_hsts_is_enabled_for_secure_non_testing_requests(client: FlaskClient) -> None:
     """
     Comprueba que HSTS se activa cuando la aplicación
     no está en modo testing, HSTS está habilitado

@@ -3,11 +3,13 @@ Pruebas de las rutas públicas y de administración de proyectos.
 """
 
 import re
+from types import SimpleNamespace
 
 import pytest
 from flask.testing import FlaskClient
 from flask_sqlalchemy import SQLAlchemy
 
+from app.forms.project import validate_project_image
 from app.models import Project
 
 
@@ -78,9 +80,9 @@ def force_commit_failure(monkeypatch: pytest.MonkeyPatch, database: SQLAlchemy) 
 # ============================================================
 
 def test_portfolio_displays_existing_projects(
-    client,
-    database
-):
+    client: FlaskClient,
+    database: SQLAlchemy
+) -> None:
     """
     Comprueba que los proyectos guardados aparecen
     en la página pública del portfolio.
@@ -103,9 +105,9 @@ def test_portfolio_displays_existing_projects(
 
 
 def test_portfolio_displays_featured_projects_first(
-    client,
-    database
-):
+    client: FlaskClient,
+    database: SQLAlchemy
+) -> None:
     """
     Comprueba que los proyectos destacados aparecen
     antes que los proyectos no destacados.
@@ -143,9 +145,9 @@ def test_portfolio_displays_featured_projects_first(
 
 
 def test_projects_displays_local_project_image(
-    client,
-    database
-):
+    client: FlaskClient,
+    database: SQLAlchemy
+) -> None:
     """
     Comprueba que las imágenes locales de los proyectos
     se muestran correctamente en la página pública.
@@ -183,9 +185,9 @@ def test_projects_displays_local_project_image(
     ]
 )
 def test_project_admin_routes_require_authentication(
-    client,
-    route
-):
+    client: FlaskClient,
+    route: str
+) -> None:
     """
     Comprueba que las rutas administrativas de proyectos
     requieren iniciar sesión.
@@ -197,9 +199,7 @@ def test_project_admin_routes_require_authentication(
     assert "/admin/login" in response.headers["Location"]
 
 
-def test_authenticated_admin_can_access_projects(
-    authenticated_client
-):
+def test_authenticated_admin_can_access_projects(authenticated_client: FlaskClient) -> None:
     """
     Comprueba que un administrador autenticado
     puede acceder al listado de proyectos.
@@ -210,9 +210,7 @@ def test_authenticated_admin_can_access_projects(
     assert response.status_code == 200
 
 
-def test_authenticated_admin_can_access_new_project_form(
-    authenticated_client
-):
+def test_authenticated_admin_can_access_new_project_form(authenticated_client: FlaskClient) -> None:
     """
     Comprueba que un administrador puede abrir
     el formulario de creación de proyectos.
@@ -229,7 +227,7 @@ def test_authenticated_admin_can_access_new_project_form(
 # REPRESENTACIÓN DE PROJECTOS
 # ============================================================
 
-def test_project_repr():
+def test_project_repr() -> None:
     """Comprueba la representación textual de Project."""
 
     project = Project(title="Portfolio") # pyright: ignore[reportCallIssue]
@@ -242,7 +240,7 @@ def test_project_repr():
 # ============================================================
 
 @pytest.mark.usefixtures("database")
-def test_create_project_saves_data_correctly(authenticated_client):
+def test_create_project_saves_data_correctly(authenticated_client: FlaskClient) -> None:
     """
     Comprueba que se puede crear un proyecto y que sus datos
     se almacenan correctamente en la base de datos.
@@ -291,7 +289,7 @@ def test_create_project_saves_data_correctly(authenticated_client):
 
 
 @pytest.mark.usefixtures("database")
-def test_create_project_normalizes_optional_fields(authenticated_client):
+def test_create_project_normalizes_optional_fields(authenticated_client: FlaskClient) -> None:
     """
     Comprueba que los espacios y campos opcionales vacíos
     se procesan correctamente al crear un proyecto.
@@ -355,9 +353,9 @@ def test_create_project_normalizes_optional_fields(authenticated_client):
     ]
 )
 def test_create_project_rejects_invalid_required_fields(
-    authenticated_client,
-    form_data
-):
+    authenticated_client: FlaskClient,
+    form_data: dict[str, str]
+) -> None:
     """
     Comprueba que el formulario rechaza títulos vacíos,
     descripciones vacías y títulos demasiado largos.
@@ -382,7 +380,7 @@ def test_create_project_rejects_invalid_required_fields(
 
 
 @pytest.mark.usefixtures("database")
-def test_create_project_rejects_invalid_urls(authenticated_client):
+def test_create_project_rejects_invalid_urls(authenticated_client: FlaskClient) -> None:
     """
     Comprueba que el formulario rechaza una URL incorrecta.
     """
@@ -441,10 +439,10 @@ def test_create_project_rejects_invalid_urls(authenticated_client):
     ]
 )
 def test_project_rejects_control_characters(
-    authenticated_client,
-    field,
-    value
-):
+    authenticated_client: FlaskClient,
+    field: str,
+    value: str
+) -> None:
     """
     Comprueba que se rechazan caracteres de control
     en los campos de texto del formulario de proyectos.
@@ -484,10 +482,10 @@ def test_project_rejects_control_characters(
 # ============================================================
 
 def test_edit_project_updates_data_correctly(
-    authenticated_client,
-    database,
-    sample_project
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy,
+    sample_project: int
+) -> None:
     """
     Comprueba que un administrador puede modificar
     correctamente un proyecto existente.
@@ -540,10 +538,10 @@ def test_edit_project_updates_data_correctly(
 
 
 def test_edit_project_rejects_invalid_data(
-    authenticated_client,
-    database,
-    sample_project
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy,
+    sample_project: int
+) -> None:
     """
     Comprueba que un formulario de edición inválido
     no modifica los datos existentes.
@@ -585,10 +583,10 @@ def test_edit_project_rejects_invalid_data(
 # ============================================================
 
 def test_delete_project(
-    authenticated_client,
-    database,
-    sample_project
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy,
+    sample_project: int
+) -> None:
     """
     Comprueba que un administrador puede eliminar
     un proyecto mediante una petición POST.
@@ -627,9 +625,9 @@ def test_delete_project(
     ]
 )
 def test_nonexistent_project_returns_404(
-    authenticated_client,
-    route
-):
+    authenticated_client: FlaskClient,
+    route: str
+) -> None:
     """
     Comprueba que se obtiene un error 404 al intentar
     acceder a un proyecto que no existe.
@@ -657,30 +655,22 @@ def test_nonexistent_project_returns_404(
 # VALIDACIÓN DE SEGURIDAD
 # ============================================================
 
-def test_validate_project_image_accepts_relative_path():
+def test_validate_project_image_accepts_relative_path() -> None:
     """
     Comprueba que se aceptan rutas relativas válidas
     para las imágenes de proyectos.
     """
-
-    from types import SimpleNamespace
-
-    from app.forms.project import validate_project_image
 
     field = SimpleNamespace(data="img/projects/proyecto.png")
 
     validate_project_image(None, field)
 
 
-def test_validate_project_image_accepts_empty_value():
+def test_validate_project_image_accepts_empty_value() -> None:
     """
     Comprueba que se permite dejar vacío el campo
     de imagen del proyecto.
     """
-
-    from types import SimpleNamespace
-
-    from app.forms.project import validate_project_image
 
     field = SimpleNamespace(data="")
 
@@ -698,10 +688,10 @@ def test_validate_project_image_accepts_empty_value():
     ]
 )
 def test_create_project_rejects_dangerous_url_schemes(
-    authenticated_client,
-    field,
-    value
-):
+    authenticated_client: FlaskClient,
+    field: str,
+    value: str
+) -> None:
     """
     Comprueba que las URL de proyectos solo admiten
     los protocolos HTTP y HTTPS.
@@ -743,9 +733,9 @@ def test_create_project_rejects_dangerous_url_schemes(
     ]
 )
 def test_create_project_rejects_invalid_image_paths(
-    authenticated_client,
-    image_path
-):
+    authenticated_client: FlaskClient,
+    image_path: str
+) -> None:
     """
     Comprueba que las imágenes de proyectos deben utilizar
     rutas relativas válidas dentro de img/projects/.
@@ -791,12 +781,12 @@ def test_create_project_rejects_invalid_image_paths(
     ]
 )
 def test_project_mutations_reject_invalid_csrf(
-    authenticated_client,
-    database,
-    sample_project,
-    operation,
-    csrf_token
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy,
+    sample_project: int,
+    operation: str,
+    csrf_token: str | None
+) -> None:
     """
     Comprueba que crear, editar y eliminar proyectos
     rechaza las peticiones sin un token CSRF válido.
@@ -840,7 +830,7 @@ def test_project_mutations_reject_invalid_csrf(
 
 
 @pytest.mark.usefixtures("database")
-def test_project_escapes_xss_when_displaying_content(authenticated_client):
+def test_project_escapes_xss_when_displaying_content(authenticated_client: FlaskClient) -> None:
     """
     Comprueba que los datos de un proyecto se almacenan
     sin modificar, pero se muestran escapados en HTML.
@@ -895,10 +885,10 @@ def test_project_escapes_xss_when_displaying_content(authenticated_client):
 # ============================================================
 
 def test_create_project_handles_database_error(
-    authenticated_client,
-    database,
-    monkeypatch
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy,
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
     """
     Comprueba que un error al crear un proyecto
     provoca una reversión de la transacción.
@@ -929,11 +919,11 @@ def test_create_project_handles_database_error(
 
 
 def test_edit_project_handles_database_error(
-    authenticated_client,
-    database,
-    monkeypatch,
-    sample_project
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy,
+    monkeypatch: pytest.MonkeyPatch,
+    sample_project: int
+) -> None:
     """
     Comprueba que un error al editar un proyecto
     provoca una reversión de la transacción.
@@ -972,11 +962,11 @@ def test_edit_project_handles_database_error(
 
 
 def test_delete_project_handles_database_error(
-    authenticated_client,
-    database,
-    monkeypatch,
-    sample_project
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy,
+    monkeypatch: pytest.MonkeyPatch,
+    sample_project: int
+) -> None:
     """
     Comprueba que un error al eliminar un proyecto
     provoca una reversión de la transacción.

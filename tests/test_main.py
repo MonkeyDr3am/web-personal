@@ -3,9 +3,13 @@ Pruebas de las rutas públicas principales.
 """
 
 import pytest
+from flask import Flask, abort
+from flask.testing import FlaskClient
 
-from app.extensions import get_client_ip
+from app import create_app
+from app.extensions import db, get_client_ip, login_manager
 from app.models import CodeStat, User
+from config import TestingConfig
 
 
 @pytest.mark.parametrize(
@@ -19,7 +23,7 @@ from app.models import CodeStat, User
         "/privacy"
     ]
 )
-def test_public_pages_return_200(client, route):
+def test_public_pages_return_200(client: FlaskClient, route: str) -> None:
     """
     Comprueba que todas las páginas públicas
     responden correctamente mediante GET.
@@ -31,7 +35,7 @@ def test_public_pages_return_200(client, route):
     assert response.content_type.startswith("text/html")
 
 
-def test_portfolio_page_without_projects(client):
+def test_portfolio_page_without_projects(client: FlaskClient) -> None:
     """
     Comprueba que el portfolio se muestra correctamente
     cuando todavía no existen proyectos publicados.
@@ -42,7 +46,7 @@ def test_portfolio_page_without_projects(client):
     assert response.status_code == 200
 
 
-def test_badges_page_without_badges(client):
+def test_badges_page_without_badges(client: FlaskClient) -> None:
     """
     Comprueba que la página de insignias se muestra
     correctamente cuando no existen insignias publicadas.
@@ -53,7 +57,7 @@ def test_badges_page_without_badges(client):
     assert response.status_code == 200
 
 
-def test_privacy_page_displays_policy(client):
+def test_privacy_page_displays_policy(client: FlaskClient) -> None:
     """
     Comprueba que la página de privacidad muestra
     correctamente los apartados principales de la política.
@@ -90,7 +94,7 @@ def test_privacy_page_displays_policy(client):
 # MODELO DE ESTADÍSTICAS DE CÓDIGO
 # ============================================================
 
-def test_code_stat_repr():
+def test_code_stat_repr() -> None:
     """Comprueba la representación textual de CodeStat."""
 
     code_stat = CodeStat(name="Python") # pyright: ignore[reportCallIssue]
@@ -102,20 +106,21 @@ def test_code_stat_repr():
 # CARGADOR DE USUARIOS DE FLASK-LOGIN
 # ============================================================
 
-def test_user_loader_returns_none_for_invalid_id(app):
+def test_user_loader_returns_none_for_invalid_id(app: Flask) -> None:
     """
     Comprueba que el cargador devuelve None cuando
     el identificador del usuario no es válido.
     """
 
     with app.app_context():
-        user_loader = app.login_manager.user_callback
+        user_loader = login_manager.user_callback
 
+        assert user_loader is not None
         assert user_loader("invalid") is None
         assert user_loader(None) is None
 
 
-def test_user_loader_returns_none_for_inactive_user(app):
+def test_user_loader_returns_none_for_inactive_user(app: Flask) -> None:
     """
     Comprueba que el cargador devuelve None cuando
     el usuario existe, pero está inactivo.
@@ -128,13 +133,12 @@ def test_user_loader_returns_none_for_inactive_user(app):
         )
         user.set_password("TestPassword123!")
 
-        from app.extensions import db
-
         db.session.add(user)
         db.session.commit()
 
-        user_loader = app.login_manager.user_callback
+        user_loader = login_manager.user_callback
 
+        assert user_loader is not None
         assert user_loader(str(user.id)) is None
 
 
@@ -142,14 +146,11 @@ def test_user_loader_returns_none_for_inactive_user(app):
 # VALIDACIÓN DE SEGURIDAD
 # ============================================================
 
-def test_app_does_not_start_without_secret_key():
+def test_app_does_not_start_without_secret_key() -> None:
     """
     Comprueba que la aplicación no se inicia cuando
     no se ha configurado SECRET_KEY.
     """
-
-    from app import create_app
-    from config import TestingConfig
 
     class MissingSecretKeyConfig(TestingConfig):
         SECRET_KEY = None
@@ -162,7 +163,7 @@ def test_app_does_not_start_without_secret_key():
 # DETECCIÓN DE LA IP DEL CLIENTE
 # ============================================================
 
-def test_get_client_ip_uses_remote_addr_when_proxy_is_untrusted(app):
+def test_get_client_ip_uses_remote_addr_when_proxy_is_untrusted(app: Flask) -> None:
     """
     Comprueba que se utiliza REMOTE_ADDR cuando no se confía
     en el proxy, aunque exista una cabecera X-Real-IP.
@@ -178,7 +179,7 @@ def test_get_client_ip_uses_remote_addr_when_proxy_is_untrusted(app):
         assert get_client_ip() == "192.0.2.10"
 
 
-def test_get_client_ip_uses_x_real_ip_when_proxy_is_trusted(app):
+def test_get_client_ip_uses_x_real_ip_when_proxy_is_trusted(app: Flask) -> None:
     """
     Comprueba que se utiliza X-Real-IP cuando se confía
     expresamente en el proxy y la dirección es válida.
@@ -202,9 +203,9 @@ def test_get_client_ip_uses_x_real_ip_when_proxy_is_trusted(app):
     ]
 )
 def test_get_client_ip_falls_back_to_remote_addr_with_invalid_header(
-    app,
-    forwarded_ip
-):
+    app: Flask,
+    forwarded_ip: str
+) -> None:
     """
     Comprueba que se utiliza REMOTE_ADDR cuando se confía
     en el proxy, pero X-Real-IP está vacía o es inválida.
@@ -224,10 +225,8 @@ def test_get_client_ip_falls_back_to_remote_addr_with_invalid_header(
 # PÁGINAS DE ERRORES
 # ============================================================
 
-def test_custom_403_page_is_displayed(client, app):
+def test_custom_403_page_is_displayed(client: FlaskClient, app: Flask) -> None:
     """Comprueba que se muestra la página personalizada 403."""
-
-    from flask import abort
 
     app.add_url_rule(
         "/test-error-403",
@@ -246,7 +245,7 @@ def test_custom_403_page_is_displayed(client, app):
     assert "Ver mi portfolio" in html
 
 
-def test_custom_404_page_is_displayed(client):
+def test_custom_404_page_is_displayed(client: FlaskClient) -> None:
     """Comprueba que se muestra la página personalizada 404."""
 
     response = client.get("/pagina-inexistente")
@@ -261,7 +260,7 @@ def test_custom_404_page_is_displayed(client):
     assert "Ver mi portfolio" in html
 
 
-def test_custom_404_page_inherits_public_layout(client):
+def test_custom_404_page_inherits_public_layout(client: FlaskClient) -> None:
     """Comprueba que la página 404 utiliza la plantilla pública."""
 
     response = client.get("/pagina-inexistente")
@@ -275,10 +274,8 @@ def test_custom_404_page_inherits_public_layout(client):
     assert "site-footer" in html
 
 
-def test_custom_429_page_is_displayed(client, app):
+def test_custom_429_page_is_displayed(client: FlaskClient, app: Flask) -> None:
     """Comprueba que se muestra la página personalizada 429."""
-
-    from flask import abort
 
     app.add_url_rule(
         "/test-error-429",
@@ -297,10 +294,8 @@ def test_custom_429_page_is_displayed(client, app):
     assert "Ver mi portfolio" in html
 
 
-def test_custom_500_page_is_displayed(client, app):
+def test_custom_500_page_is_displayed(client: FlaskClient, app: Flask) -> None:
     """Comprueba que se muestra la página personalizada 500."""
-
-    from flask import abort
 
     app.add_url_rule(
         "/test-error-500",
@@ -319,7 +314,10 @@ def test_custom_500_page_is_displayed(client, app):
     assert "Ver mi portfolio" in html
 
 
-def test_custom_500_page_handles_unexpected_exceptions(client, app):
+def test_custom_500_page_handles_unexpected_exceptions(
+    client: FlaskClient,
+    app: Flask
+) -> None:
     """Comprueba que las excepciones inesperadas generan una página 500."""
 
     def trigger_unexpected_error():
@@ -353,10 +351,10 @@ def test_custom_500_page_handles_unexpected_exceptions(client, app):
     [403, 404, 429, 500]
 )
 def test_error_pages_can_be_previewed_in_debug_mode(
-    client,
-    app,
-    code
-):
+    client: FlaskClient,
+    app: Flask,
+    code: int
+) -> None:
     """
     Comprueba que las páginas de error pueden previsualizarse
     cuando la aplicación está en modo debug.
@@ -374,9 +372,9 @@ def test_error_pages_can_be_previewed_in_debug_mode(
 
 
 def test_error_preview_is_unavailable_when_debug_is_disabled(
-    client,
-    app
-):
+    client: FlaskClient,
+    app: Flask
+) -> None:
     """
     Comprueba que la previsualización no está disponible
     cuando la aplicación no está en modo debug.
@@ -393,7 +391,10 @@ def test_error_preview_is_unavailable_when_debug_is_disabled(
     assert "ERROR 404" in html
 
 
-def test_error_preview_rejects_unsupported_codes(client, app):
+def test_error_preview_rejects_unsupported_codes(
+    client: FlaskClient,
+    app: Flask
+) -> None:
     """
     Comprueba que no se pueden previsualizar códigos
     de error que no están permitidos.

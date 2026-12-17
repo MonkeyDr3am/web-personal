@@ -6,11 +6,18 @@ import re
 from datetime import UTC, datetime, timedelta
 
 import pytest
-from flask.testing import FlaskClient
+from bs4 import BeautifulSoup
+from flask import Flask
+from flask.testing import FlaskClient, FlaskCliRunner
 from flask_sqlalchemy import SQLAlchemy
 
 from app.models import Message, User
-from app.routes.admin import add_calendar_months, get_message_retention_info
+from app.routes import admin as admin_routes
+from app.routes.admin import (
+    add_calendar_months,
+    get_message_retention_info,
+    is_safe_redirect,
+)
 
 
 def get_csrf_token(client: FlaskClient, url: str) -> str:
@@ -80,8 +87,6 @@ def get_message_row(html, subject):
     del listado administrativo.
     """
 
-    from bs4 import BeautifulSoup
-
     soup = BeautifulSoup(html, "html.parser")
 
     for row in soup.select("tr.admin-message-row"):
@@ -95,7 +100,7 @@ def get_message_row(html, subject):
 # REPRESENTACIÓN DE USUARIOS
 # ============================================================
 
-def test_user_repr():
+def test_user_repr() -> None:
     """Comprueba la representación textual de User."""
 
     user = User(username="test_admin") # pyright: ignore[reportCallIssue]
@@ -107,7 +112,7 @@ def test_user_repr():
 # MODELO DE USUARIO Y CONTRASEÑAS
 # ============================================================
 
-def test_user_password_is_stored_as_hash(admin_user, database):
+def test_user_password_is_stored_as_hash(admin_user: int, database: SQLAlchemy) -> None:
     """
     Comprueba que la contraseña no se almacena en texto plano.
     """
@@ -119,7 +124,7 @@ def test_user_password_is_stored_as_hash(admin_user, database):
     assert user.check_password("TestPassword123!")
 
 
-def test_user_rejects_incorrect_password(admin_user, database):
+def test_user_rejects_incorrect_password(admin_user: int, database: SQLAlchemy) -> None:
     """
     Comprueba que el modelo rechaza una contraseña incorrecta.
     """
@@ -130,7 +135,7 @@ def test_user_rejects_incorrect_password(admin_user, database):
     assert not user.check_password("WrongPassword123!")
 
 
-def test_inactive_user_is_not_active(database):
+def test_inactive_user_is_not_active(database: SQLAlchemy) -> None:
     """
     Comprueba que una cuenta desactivada no se considera activa.
     """
@@ -151,7 +156,7 @@ def test_inactive_user_is_not_active(database):
 # INICIO DE SESIÓN
 # ============================================================
 
-def test_admin_login_page_returns_200(client):
+def test_admin_login_page_returns_200(client: FlaskClient) -> None:
     """
     Comprueba que se puede acceder a la página de inicio de sesión.
     """
@@ -163,16 +168,18 @@ def test_admin_login_page_returns_200(client):
 
 
 def test_admin_login_with_valid_credentials(
-    client,
-    admin_user,
-    database
-):
+    client: FlaskClient,
+    admin_user: int,
+    database: SQLAlchemy
+) -> None:
     """
     Comprueba que un administrador puede iniciar sesión
     con sus credenciales correctas.
     """
 
     user = database.session.get(User, admin_user)
+
+    assert user is not None
 
     csrf_token = get_csrf_token(client, "/admin/login")
 
@@ -194,7 +201,7 @@ def test_admin_login_with_valid_credentials(
     assert dashboard_response.status_code == 200
 
 
-def test_authenticated_user_is_redirected_from_login(authenticated_client):
+def test_authenticated_user_is_redirected_from_login(authenticated_client: FlaskClient) -> None:
     """
     Comprueba que los usuarios autenticados son redirigidos
     al panel de administración al acceder al login.
@@ -207,17 +214,15 @@ def test_authenticated_user_is_redirected_from_login(authenticated_client):
 
 
 def test_admin_login_rejects_invalid_credentials(
-    client,
-    admin_user,
-    database,
-    monkeypatch
-):
+    client: FlaskClient,
+    admin_user: int,
+    database: SQLAlchemy,
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
     """
     Comprueba que no se permite iniciar sesión con
     un nombre de usuario o contraseña incorrectos.
     """
-
-    from app.routes import admin as admin_routes
 
     dummy_hash_calls = []
     user_password_calls = []
@@ -246,6 +251,8 @@ def test_admin_login_rejects_invalid_credentials(
     )
 
     user = database.session.get(User, admin_user)
+
+    assert user is not None
 
     csrf_token = get_csrf_token(client, "/admin/login")
 
@@ -301,10 +308,10 @@ def test_admin_login_rejects_invalid_credentials(
 
 
 def test_admin_login_rejects_inactive_user(
-    client,
-    database,
-    monkeypatch
-):
+    client: FlaskClient,
+    database: SQLAlchemy,
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
     """
     Comprueba que una cuenta desactivada no puede iniciar sesión.
     """
@@ -358,16 +365,18 @@ def test_admin_login_rejects_inactive_user(
 
 
 def test_admin_login_rejects_missing_csrf_token(
-    client,
-    admin_user,
-    database
-):
+    client: FlaskClient,
+    admin_user: int,
+    database: SQLAlchemy
+) -> None:
     """
     Comprueba que el formulario de inicio de sesión
     rechaza las peticiones sin token CSRF.
     """
 
     user = database.session.get(User, admin_user)
+
+    assert user is not None
 
     response = client.post(
         "/admin/login",
@@ -381,16 +390,18 @@ def test_admin_login_rejects_missing_csrf_token(
 
 
 def test_admin_login_rejects_invalid_csrf_token(
-    client,
-    admin_user,
-    database
-):
+    client: FlaskClient,
+    admin_user: int,
+    database: SQLAlchemy
+) -> None:
     """
     Comprueba que el formulario de inicio de sesión
     rechaza las peticiones con un token CSRF incorrecto.
     """
 
     user = database.session.get(User, admin_user)
+
+    assert user is not None
 
     response = client.post(
         "/admin/login",
@@ -413,10 +424,10 @@ def test_admin_login_rejects_invalid_csrf_token(
     ]
 )
 def test_admin_login_rejects_control_characters(
-    client,
-    field,
-    value
-):
+    client: FlaskClient,
+    field: str,
+    value: str
+) -> None:
     """
     Comprueba que se rechazan caracteres de control
     en el nombre de usuario del formulario de acceso.
@@ -441,9 +452,7 @@ def test_admin_login_rejects_control_characters(
 # CIERRE DE SESIÓN
 # ============================================================
 
-def test_admin_logout(
-    authenticated_client
-):
+def test_admin_logout(authenticated_client: FlaskClient) -> None:
     """
     Comprueba que un administrador puede cerrar sesión.
     """
@@ -468,9 +477,7 @@ def test_admin_logout(
     assert "/admin/login" in dashboard_response.headers["Location"]
 
 
-def test_admin_logout_rejects_get_request(
-    authenticated_client
-):
+def test_admin_logout_rejects_get_request(authenticated_client: FlaskClient) -> None:
     """
     Comprueba que el cierre de sesión no se puede realizar
     mediante una petición GET.
@@ -500,9 +507,9 @@ def test_admin_logout_rejects_get_request(
     ]
 )
 def test_admin_routes_require_authentication(
-    client,
-    route
-):
+    client: FlaskClient,
+    route: str
+) -> None:
     """
     Comprueba que las principales rutas administrativas
     requieren una sesión autenticada.
@@ -514,9 +521,7 @@ def test_admin_routes_require_authentication(
     assert "/admin/login" in response.headers["Location"]
 
 
-def test_authenticated_admin_can_access_dashboard(
-    authenticated_client
-):
+def test_authenticated_admin_can_access_dashboard(authenticated_client: FlaskClient) -> None:
     """
     Comprueba que un administrador autenticado
     puede acceder al dashboard.
@@ -532,9 +537,9 @@ def test_authenticated_admin_can_access_dashboard(
 # ============================================================
 
 def test_dashboard_displays_message_counts(
-    authenticated_client,
-    database
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy
+) -> None:
     """
     Comprueba que el dashboard se muestra correctamente
     cuando existen mensajes leídos y no leídos.
@@ -570,7 +575,7 @@ def test_dashboard_displays_message_counts(
 
 
 @pytest.mark.usefixtures("database")
-def test_dashboard_without_messages(authenticated_client):
+def test_dashboard_without_messages(authenticated_client: FlaskClient) -> None:
     """
     Comprueba que el dashboard funciona cuando
     todavía no existen mensajes de contacto.
@@ -587,9 +592,9 @@ def test_dashboard_without_messages(authenticated_client):
 # ============================================================
 
 def test_admin_messages_list_displays_messages(
-    authenticated_client,
-    database
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy
+) -> None:
     """
     Comprueba que el administrador puede consultar
     los mensajes recibidos.
@@ -615,9 +620,9 @@ def test_admin_messages_list_displays_messages(
 
 
 def test_admin_can_view_message_details(
-    authenticated_client,
-    database
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy
+) -> None:
     """
     Comprueba que el administrador puede consultar
     los detalles de un mensaje.
@@ -646,9 +651,9 @@ def test_admin_can_view_message_details(
 # ============================================================
 
 def test_admin_can_mark_message_as_read(
-    authenticated_client,
-    database
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy
+) -> None:
     """
     Comprueba que un administrador puede marcar
     un mensaje como leído.
@@ -679,9 +684,9 @@ def test_admin_can_mark_message_as_read(
 
 
 def test_admin_can_mark_message_as_unread(
-    authenticated_client,
-    database
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy
+) -> None:
     """
     Comprueba que un administrador puede volver
     a marcar como no leído un mensaje.
@@ -716,9 +721,9 @@ def test_admin_can_mark_message_as_unread(
 # ============================================================
 
 def test_admin_can_delete_message(
-    authenticated_client,
-    database
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy
+) -> None:
     """
     Comprueba que un administrador puede eliminar
     un mensaje de contacto.
@@ -758,9 +763,9 @@ def test_admin_can_delete_message(
     ]
 )
 def test_nonexistent_message_returns_404(
-    authenticated_client,
-    route
-):
+    authenticated_client: FlaskClient,
+    route: str
+) -> None:
     """
     Comprueba que se obtiene un error 404 al intentar
     consultar o modificar un mensaje inexistente.
@@ -789,7 +794,7 @@ def test_nonexistent_message_returns_404(
 # ============================================================
 
 @pytest.mark.usefixtures("database")
-def test_create_admin_command_creates_user(runner):
+def test_create_admin_command_creates_user(runner: FlaskCliRunner) -> None:
     """
     Comprueba que el comando create-admin crea
     correctamente una cuenta de administrador.
@@ -816,7 +821,7 @@ def test_create_admin_command_creates_user(runner):
 
 
 @pytest.mark.usefixtures("admin_user", "database")
-def test_create_admin_command_prevents_duplicate_users(runner):
+def test_create_admin_command_prevents_duplicate_users(runner: FlaskCliRunner) -> None:
     """
     Comprueba que el comando impide crear otra cuenta
     cuando ya existe un administrador.
@@ -832,7 +837,7 @@ def test_create_admin_command_prevents_duplicate_users(runner):
 
 
 @pytest.mark.usefixtures("database")
-def test_create_admin_command_rejects_short_password(runner):
+def test_create_admin_command_rejects_short_password(runner: FlaskCliRunner) -> None:
     """
     Comprueba que el comando rechaza contraseñas
     con menos de doce caracteres.
@@ -853,7 +858,7 @@ def test_create_admin_command_rejects_short_password(runner):
 
 
 @pytest.mark.usefixtures("database")
-def test_create_admin_command_rejects_long_username(runner):
+def test_create_admin_command_rejects_long_username(runner: FlaskCliRunner) -> None:
     """
     Comprueba que el comando rechaza nombres de usuario
     que superan los 80 caracteres.
@@ -872,10 +877,10 @@ def test_create_admin_command_rejects_long_username(runner):
 
 
 def test_create_admin_command_rejects_duplicate_username(
-    runner,
-    database,
-    monkeypatch
-):
+    runner: FlaskCliRunner,
+    database: SQLAlchemy,
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
     """
     Comprueba que el comando rechaza un nombre de usuario
     que se registra mientras se está ejecutando el comando.
@@ -908,10 +913,10 @@ def test_create_admin_command_rejects_duplicate_username(
 
 
 def test_create_admin_command_handles_database_error(
-    runner,
-    database,
-    monkeypatch
-):
+    runner: FlaskCliRunner,
+    database: SQLAlchemy,
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
     """
     Comprueba que el comando gestiona correctamente
     un error al guardar la cuenta de administración.
@@ -949,9 +954,9 @@ def test_create_admin_command_handles_database_error(
     ]
 )
 def test_admin_logout_rejects_invalid_csrf(
-    authenticated_client,
-    csrf_token
-):
+    authenticated_client: FlaskClient,
+    csrf_token: str | None
+) -> None:
     """
     Comprueba que cerrar sesión requiere un token CSRF válido.
     """
@@ -993,11 +998,11 @@ def test_admin_logout_rejects_invalid_csrf(
     ]
 )
 def test_admin_message_mutations_reject_invalid_csrf(
-    authenticated_client,
-    database,
-    operation,
-    csrf_token
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy,
+    operation: str,
+    csrf_token: str | None
+) -> None:
     """
     Comprueba que modificar y eliminar mensajes requiere
     un token CSRF válido.
@@ -1032,9 +1037,9 @@ def test_admin_message_mutations_reject_invalid_csrf(
 
 
 def test_admin_escapes_xss_when_displaying_messages(
-    authenticated_client,
-    database
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy
+) -> None:
     """
     Comprueba que los datos de los mensajes se almacenan
     sin modificar, pero se muestran escapados en HTML.
@@ -1081,9 +1086,7 @@ def test_admin_escapes_xss_when_displaying_messages(
 # LIMITACIÓN DE INTENTOS DE INICIO DE SESIÓN
 # ============================================================
 
-def test_admin_login_page_does_not_consume_rate_limit(
-    client
-):
+def test_admin_login_page_does_not_consume_rate_limit(client: FlaskClient) -> None:
     """
     Comprueba que visitar la página de inicio de sesión
     no consume los intentos permitidos.
@@ -1095,9 +1098,7 @@ def test_admin_login_page_does_not_consume_rate_limit(
         assert response.status_code == 200
 
 
-def test_admin_login_rate_limit_blocks_sixth_attempt(
-    client
-):
+def test_admin_login_rate_limit_blocks_sixth_attempt(client: FlaskClient) -> None:
     """
     Comprueba que se permiten cinco intentos de inicio
     de sesión por minuto y se bloquea el sexto.
@@ -1137,7 +1138,7 @@ def test_admin_login_rate_limit_blocks_sixth_attempt(
 # ============================================================
 
 @pytest.mark.usefixtures("admin_user")
-def test_admin_login_allows_safe_next_redirect(client):
+def test_admin_login_allows_safe_next_redirect(client: FlaskClient) -> None:
     """
     Comprueba que el inicio de sesión permite redirigir
     a una página interna indicada mediante next.
@@ -1161,9 +1162,8 @@ def test_admin_login_allows_safe_next_redirect(client):
     assert response.headers["Location"].endswith("/admin/projects")
 
 
-def test_is_safe_redirect_rejects_empty_target(app):
+def test_is_safe_redirect_rejects_empty_target(app: Flask) -> None:
     """Comprueba que se rechazan los destinos de redirección vacíos."""
-    from app.routes.admin import is_safe_redirect
 
     with app.test_request_context():
         assert is_safe_redirect("") is False
@@ -1179,9 +1179,9 @@ def test_is_safe_redirect_rejects_empty_target(app):
     ]
 )
 def test_admin_login_rejects_external_next_redirect(
-    client,
-    target
-):
+    client: FlaskClient,
+    target: str
+) -> None:
     """
     Comprueba que el inicio de sesión rechaza las
     redirecciones hacia sitios externos.
@@ -1210,10 +1210,10 @@ def test_admin_login_rejects_external_next_redirect(
 # ============================================================
 
 def test_toggle_message_read_handles_database_error(
-    authenticated_client,
-    database,
-    monkeypatch
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy,
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
     """
     Comprueba que un error al cambiar el estado de lectura
     provoca una reversión de la transacción.
@@ -1248,10 +1248,10 @@ def test_toggle_message_read_handles_database_error(
 
 
 def test_delete_message_handles_database_error(
-    authenticated_client,
-    database,
-    monkeypatch
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy,
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
     """
     Comprueba que un error al eliminar un mensaje
     provoca una reversión de la transacción.
@@ -1287,9 +1287,9 @@ def test_delete_message_handles_database_error(
 
 @pytest.mark.usefixtures("frozen_time")
 def test_admin_can_close_message(
-    authenticated_client,
-    database
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy
+) -> None:
     """
     Comprueba que un administrador puede cerrar una consulta
     y que se registra correctamente la fecha de cierre.
@@ -1325,9 +1325,9 @@ def test_admin_can_close_message(
 
 
 def test_admin_can_reopen_message(
-    authenticated_client,
-    database
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy
+) -> None:
     """
     Comprueba que un administrador puede reabrir una consulta
     y que la fecha de cierre vuelve a ser None.
@@ -1364,9 +1364,9 @@ def test_admin_can_reopen_message(
 
 @pytest.mark.usefixtures("frozen_time")
 def test_admin_can_close_message_again_after_reopening(
-    authenticated_client,
-    database
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy
+) -> None:
     """
     Comprueba que una consulta reabierta puede cerrarse
     nuevamente y que se registra una nueva fecha de cierre.
@@ -1393,6 +1393,8 @@ def test_admin_can_close_message_again_after_reopening(
     database.session.expire_all()
     message = database.session.get(Message, message_id)
 
+    assert message is not None
+
     assert message.closed_at is None
 
     # Después se vuelve a cerrar.
@@ -1405,6 +1407,8 @@ def test_admin_can_close_message_again_after_reopening(
 
     database.session.expire_all()
     message = database.session.get(Message, message_id)
+
+    assert message is not None
 
     assert response.status_code == 302
     assert message.closed_at is not None
@@ -1426,10 +1430,10 @@ def test_admin_can_close_message_again_after_reopening(
     ]
 )
 def test_toggle_message_closed_rejects_invalid_csrf(
-    authenticated_client,
-    database,
-    csrf_token
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy,
+    csrf_token: str | None
+) -> None:
     """
     Comprueba que cerrar o reabrir una consulta requiere
     un token CSRF válido.
@@ -1510,9 +1514,9 @@ def test_toggle_message_closed_rejects_invalid_csrf(
     ]
 )
 def test_add_calendar_months_calculates_correct_deadline(
-    initial_date,
-    expected_date
-):
+    initial_date: tuple[int, int, int],
+    expected_date: tuple[int, int, int]
+) -> None:
     """
     Comprueba que sumar tres meses naturales respeta
     los finales de mes y los años bisiestos.
@@ -1541,7 +1545,7 @@ def test_add_calendar_months_calculates_correct_deadline(
     assert result.tzinfo == UTC
 
 
-def test_message_without_closed_at_has_no_retention_deadline():
+def test_message_without_closed_at_has_no_retention_deadline() -> None:
     """
     Comprueba que una consulta abierta no tiene fecha límite
     de conservación ni se considera caducada.
@@ -1553,7 +1557,7 @@ def test_message_without_closed_at_has_no_retention_deadline():
     assert result["deadline"] is None
 
 
-def test_message_retention_is_active_outside_warning_period():
+def test_message_retention_is_active_outside_warning_period() -> None:
     """
     Comprueba que una consulta permanece dentro del plazo
     cuando todavía faltan más de quince días para caducar.
@@ -1580,7 +1584,7 @@ def test_message_retention_is_active_outside_warning_period():
     assert result["deadline"] == deadline
 
 
-def test_message_retention_is_expiring_within_fifteen_days():
+def test_message_retention_is_expiring_within_fifteen_days() -> None:
     """
     Comprueba que una consulta se considera próxima a caducar
     cuando faltan quince días o menos.
@@ -1604,7 +1608,7 @@ def test_message_retention_is_expiring_within_fifteen_days():
     assert result["deadline"] == deadline
 
 
-def test_message_retention_is_active_with_sixteen_days_remaining():
+def test_message_retention_is_active_with_sixteen_days_remaining() -> None:
     """
     Comprueba que una consulta todavía no se considera próxima
     a caducar cuando faltan exactamente dieciséis días.
@@ -1627,7 +1631,7 @@ def test_message_retention_is_active_with_sixteen_days_remaining():
     assert result["status"] == "active"
 
 
-def test_message_retention_is_expired_at_deadline():
+def test_message_retention_is_expired_at_deadline() -> None:
     """
     Comprueba que una consulta se considera caducada
     justo cuando alcanza su fecha límite.
@@ -1649,7 +1653,7 @@ def test_message_retention_is_expired_at_deadline():
     assert result["deadline"] == deadline
 
 
-def test_message_retention_is_expired_after_deadline():
+def test_message_retention_is_expired_after_deadline() -> None:
     """
     Comprueba que una consulta sigue considerándose caducada
     después de superar su fecha límite.
@@ -1678,9 +1682,9 @@ def test_message_retention_is_expired_after_deadline():
 
 @pytest.mark.usefixtures("frozen_time")
 def test_admin_messages_list_displays_retention_information(
-    authenticated_client,
-    database
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy
+) -> None:
     """
     Comprueba que el listado administrativo muestra
     las fechas de cierre y los estados de conservación
@@ -1730,9 +1734,9 @@ def test_admin_messages_list_displays_retention_information(
 
 @pytest.mark.usefixtures("frozen_time")
 def test_admin_message_detail_displays_retention_information(
-    authenticated_client,
-    database
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy
+) -> None:
     """
     Comprueba que el detalle de una consulta muestra
     su fecha de cierre y su estado de conservación.
@@ -1769,10 +1773,10 @@ def test_admin_message_detail_displays_retention_information(
 # ============================================================
 
 def test_admin_can_delete_expired_messages(
-    authenticated_client,
-    database,
-    frozen_time
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy,
+    frozen_time: datetime
+) -> None:
     """
     Comprueba que la eliminación masiva elimina las consultas
     cerradas cuyo plazo de conservación ya ha caducado.
@@ -1813,10 +1817,10 @@ def test_admin_can_delete_expired_messages(
 
 
 def test_bulk_deletion_preserves_open_messages(
-    authenticated_client,
-    database,
-    frozen_time
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy,
+    frozen_time: datetime
+) -> None:
     """
     Comprueba que la eliminación masiva nunca elimina
     consultas que continúan abiertas.
@@ -1859,10 +1863,10 @@ def test_bulk_deletion_preserves_open_messages(
 
 
 def test_bulk_deletion_preserves_messages_within_retention_period(
-    authenticated_client,
-    database,
-    frozen_time
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy,
+    frozen_time: datetime
+) -> None:
     """
     Comprueba que la eliminación masiva conserva las consultas
     cerradas cuyo plazo de tres meses todavía no ha terminado.
@@ -1907,10 +1911,10 @@ def test_bulk_deletion_preserves_messages_within_retention_period(
 
 
 def test_bulk_deletion_preserves_all_messages_when_none_are_expired(
-    authenticated_client,
-    database,
-    frozen_time
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy,
+    frozen_time: datetime
+) -> None:
     """
     Comprueba que la eliminación masiva no elimina nada
     cuando no existen consultas caducadas.
@@ -1964,10 +1968,10 @@ def test_bulk_deletion_preserves_all_messages_when_none_are_expired(
     ]
 )
 def test_bulk_deletion_rejects_invalid_csrf(
-    authenticated_client,
-    database,
-    csrf_token,
-    frozen_time
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy,
+    csrf_token: str | None,
+    frozen_time: datetime
 ):
     """
     Comprueba que la eliminación masiva requiere
@@ -2005,9 +2009,9 @@ def test_bulk_deletion_rejects_invalid_csrf(
 # ============================================================
 
 def test_toggle_message_closed_requires_authentication(
-    client,
-    database
-):
+    client: FlaskClient,
+    database: SQLAlchemy
+) -> None:
     """
     Comprueba que cerrar o reabrir una consulta requiere
     una sesión administrativa.
@@ -2031,9 +2035,7 @@ def test_toggle_message_closed_requires_authentication(
     assert "/admin/login" in response.headers["Location"]
 
 
-def test_bulk_deletion_requires_authentication(
-    client
-):
+def test_bulk_deletion_requires_authentication(client: FlaskClient) -> None:
     """
     Comprueba que la eliminación masiva requiere
     una sesión administrativa.
@@ -2061,10 +2063,10 @@ def test_bulk_deletion_requires_authentication(
 
 @pytest.mark.usefixtures("frozen_time")
 def test_toggle_message_closed_handles_database_error(
-    authenticated_client,
-    database,
-    monkeypatch
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy,
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
     """
     Comprueba que un error al cerrar una consulta provoca
     una reversión de la transacción.
@@ -2103,10 +2105,10 @@ def test_toggle_message_closed_handles_database_error(
 
 
 def test_toggle_message_reopen_handles_database_error(
-    authenticated_client,
-    database,
-    monkeypatch
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy,
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
     """
     Comprueba que un error al reabrir una consulta provoca
     una reversión y conserva la fecha de cierre original.
@@ -2164,11 +2166,11 @@ def test_toggle_message_reopen_handles_database_error(
 # ============================================================
 
 def test_bulk_deletion_handles_database_error(
-    authenticated_client,
-    database,
-    monkeypatch,
-    frozen_time
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy,
+    monkeypatch: pytest.MonkeyPatch,
+    frozen_time: datetime
+) -> None:
     """
     Comprueba que un error al eliminar masivamente los mensajes
     provoca una reversión y conserva todos los registros.

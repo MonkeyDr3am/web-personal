@@ -4,11 +4,13 @@ Pruebas de las rutas públicas y de administración de insignias.
 
 import re
 from datetime import date
+from types import SimpleNamespace
 
 import pytest
 from flask.testing import FlaskClient
 from flask_sqlalchemy import SQLAlchemy
 
+from app.forms.badge import validate_badge_image
 from app.models import Badge
 
 
@@ -78,9 +80,9 @@ def force_commit_failure(monkeypatch: pytest.MonkeyPatch, database: SQLAlchemy) 
 # ============================================================
 
 def test_badges_displays_existing_badges(
-    client,
-    database
-):
+    client: FlaskClient,
+    database: SQLAlchemy
+) -> None:
     """
     Comprueba que las insignias guardadas aparecen
     en la página pública de insignias.
@@ -104,9 +106,9 @@ def test_badges_displays_existing_badges(
 
 
 def test_badges_displays_newest_issued_first(
-    client,
-    database
-):
+    client: FlaskClient,
+    database: SQLAlchemy
+) -> None:
     """
     Comprueba que las insignias se ordenan por fecha
     de expedición, mostrando primero las más recientes.
@@ -142,9 +144,9 @@ def test_badges_displays_newest_issued_first(
 
 
 def test_badges_displays_local_badge_image(
-    client,
-    database
-):
+    client: FlaskClient,
+    database: SQLAlchemy
+) -> None:
     """
     Comprueba que las imágenes locales de las insignias
     se muestran correctamente en la página pública.
@@ -183,9 +185,9 @@ def test_badges_displays_local_badge_image(
     ]
 )
 def test_badge_admin_routes_require_authentication(
-    client,
-    route
-):
+    client: FlaskClient,
+    route: str
+) -> None:
     """
     Comprueba que las rutas administrativas de insignias
     requieren iniciar sesión.
@@ -197,9 +199,7 @@ def test_badge_admin_routes_require_authentication(
     assert "/admin/login" in response.headers["Location"]
 
 
-def test_authenticated_admin_can_access_badges(
-    authenticated_client
-):
+def test_authenticated_admin_can_access_badges(authenticated_client: FlaskClient) -> None:
     """
     Comprueba que un administrador autenticado
     puede acceder al listado de insignias.
@@ -210,9 +210,7 @@ def test_authenticated_admin_can_access_badges(
     assert response.status_code == 200
 
 
-def test_authenticated_admin_can_access_new_badge_form(
-    authenticated_client
-):
+def test_authenticated_admin_can_access_new_badge_form(authenticated_client: FlaskClient) -> None:
     """
     Comprueba que un administrador puede abrir
     el formulario de creación de insignias.
@@ -229,7 +227,7 @@ def test_authenticated_admin_can_access_new_badge_form(
 # REPRESENTACIÓN DE INSIGNIAS
 # ============================================================
 
-def test_badge_repr():
+def test_badge_repr() -> None:
     """Comprueba la representación textual de Badge."""
 
     badge = Badge(title="Python") # pyright: ignore[reportCallIssue]
@@ -242,7 +240,7 @@ def test_badge_repr():
 # ============================================================
 
 @pytest.mark.usefixtures("database")
-def test_create_badge_saves_data_correctly(authenticated_client):
+def test_create_badge_saves_data_correctly(authenticated_client: FlaskClient) -> None:
     """
     Comprueba que se puede crear una insignia y que sus datos
     se almacenan correctamente en la base de datos.
@@ -283,7 +281,7 @@ def test_create_badge_saves_data_correctly(authenticated_client):
 
 
 @pytest.mark.usefixtures("database")
-def test_create_badge_normalizes_optional_fields(authenticated_client):
+def test_create_badge_normalizes_optional_fields(authenticated_client: FlaskClient) -> None:
     """
     Comprueba que los espacios y campos opcionales vacíos
     se procesan correctamente al crear una insignia.
@@ -346,9 +344,9 @@ def test_create_badge_normalizes_optional_fields(authenticated_client):
     ]
 )
 def test_create_badge_rejects_invalid_required_fields(
-    authenticated_client,
-    form_data
-):
+    authenticated_client: FlaskClient,
+    form_data: dict[str, str]
+) -> None:
     """
     Comprueba que el formulario rechaza títulos o emisores
     vacíos y valores que superan su longitud máxima.
@@ -373,7 +371,7 @@ def test_create_badge_rejects_invalid_required_fields(
 
 
 @pytest.mark.usefixtures("database")
-def test_create_badge_rejects_invalid_urls(authenticated_client):
+def test_create_badge_rejects_invalid_urls(authenticated_client: FlaskClient) -> None:
     """
     Comprueba que el formulario rechaza URL incorrectas
     para la insignia.
@@ -426,9 +424,9 @@ def test_create_badge_rejects_invalid_urls(authenticated_client):
     ]
 )
 def test_create_badge_rejects_invalid_image_paths(
-    authenticated_client,
-    image
-):
+    authenticated_client: FlaskClient,
+    image: str
+) -> None:
     """
     Comprueba que el formulario rechaza rutas de imágenes
     que no cumplen las condiciones de seguridad.
@@ -459,7 +457,7 @@ def test_create_badge_rejects_invalid_image_paths(
 
 
 @pytest.mark.usefixtures("database")
-def test_create_badge_rejects_invalid_date(authenticated_client):
+def test_create_badge_rejects_invalid_date(authenticated_client: FlaskClient) -> None:
     """
     Comprueba que el formulario rechaza una fecha
     que no cumple el formato esperado.
@@ -520,10 +518,10 @@ def test_create_badge_rejects_invalid_date(authenticated_client):
     ]
 )
 def test_badge_rejects_control_characters(
-    authenticated_client,
-    field,
-    value
-):
+    authenticated_client: FlaskClient,
+    field: str,
+    value: str
+) -> None:
     """
     Comprueba que se rechazan caracteres de control
     en los campos de texto del formulario de insignias.
@@ -560,10 +558,10 @@ def test_badge_rejects_control_characters(
 # ============================================================
 
 def test_edit_badge_updates_data_correctly(
-    authenticated_client,
-    database,
-    sample_badge
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy,
+    sample_badge: int
+) -> None:
     """
     Comprueba que un administrador puede modificar
     correctamente una insignia existente.
@@ -610,10 +608,10 @@ def test_edit_badge_updates_data_correctly(
 
 
 def test_edit_badge_rejects_invalid_data(
-    authenticated_client,
-    database,
-    sample_badge
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy,
+    sample_badge: int
+) -> None:
     """
     Comprueba que un formulario de edición inválido
     no modifica los datos existentes.
@@ -652,10 +650,10 @@ def test_edit_badge_rejects_invalid_data(
 # ============================================================
 
 def test_delete_badge(
-    authenticated_client,
-    database,
-    sample_badge
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy,
+    sample_badge: int
+) -> None:
     """
     Comprueba que un administrador puede eliminar
     una insignia mediante una petición POST.
@@ -694,9 +692,9 @@ def test_delete_badge(
     ]
 )
 def test_nonexistent_badge_returns_404(
-    authenticated_client,
-    route
-):
+    authenticated_client: FlaskClient,
+    route: str
+) -> None:
     """
     Comprueba que se obtiene un error 404 al intentar
     acceder a una insignia que no existe.
@@ -724,15 +722,11 @@ def test_nonexistent_badge_returns_404(
 # VALIDACIÓN DE SEGURIDAD
 # ============================================================
 
-def test_validate_badge_image_accepts_relative_path():
+def test_validate_badge_image_accepts_relative_path() -> None:
     """
     Comprueba que el validador acepta una ruta relativa
     válida para la imagen de una insignia.
     """
-
-    from types import SimpleNamespace
-
-    from app.forms.badge import validate_badge_image
 
     field = SimpleNamespace(
         data="img/badges/insignia.png"
@@ -741,15 +735,11 @@ def test_validate_badge_image_accepts_relative_path():
     validate_badge_image(None, field)
 
 
-def test_validate_badge_image_accepts_empty_value():
+def test_validate_badge_image_accepts_empty_value() -> None:
     """
     Comprueba que el validador permite dejar vacía
     la imagen de una insignia.
     """
-
-    from types import SimpleNamespace
-
-    from app.forms.badge import validate_badge_image
 
     field = SimpleNamespace(data="")
 
@@ -765,10 +755,10 @@ def test_validate_badge_image_accepts_empty_value():
     ]
 )
 def test_create_badge_rejects_dangerous_url_schemes(
-    authenticated_client,
-    field,
-    value
-):
+    authenticated_client: FlaskClient,
+    field: str,
+    value: str
+) -> None:
     """
     Comprueba que las URL de insignias solo admiten
     los protocolos HTTP y HTTPS.
@@ -814,12 +804,12 @@ def test_create_badge_rejects_dangerous_url_schemes(
     ]
 )
 def test_badge_mutations_reject_invalid_csrf(
-    authenticated_client,
-    database,
-    sample_badge,
-    operation,
-    csrf_token
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy,
+    sample_badge: int,
+    operation: str,
+    csrf_token: str | None
+) -> None:
     """
     Comprueba que crear, editar y eliminar insignias
     rechaza las peticiones sin un token CSRF válido.
@@ -863,7 +853,7 @@ def test_badge_mutations_reject_invalid_csrf(
 
 
 @pytest.mark.usefixtures("database")
-def test_badge_escapes_xss_when_displaying_content(authenticated_client):
+def test_badge_escapes_xss_when_displaying_content(authenticated_client: FlaskClient) -> None:
     """
     Comprueba que los datos de una insignia se almacenan
     sin modificar, pero se muestran escapados en HTML.
@@ -919,10 +909,10 @@ def test_badge_escapes_xss_when_displaying_content(authenticated_client):
 # ============================================================
 
 def test_create_badge_handles_database_error(
-    authenticated_client,
-    database,
-    monkeypatch
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy,
+    monkeypatch: pytest.MonkeyPatch
+) -> None:
     """
     Comprueba que un error al crear una insignia
     provoca una reversión de la transacción.
@@ -952,11 +942,11 @@ def test_create_badge_handles_database_error(
 
 
 def test_edit_badge_handles_database_error(
-    authenticated_client,
-    database,
-    monkeypatch,
-    sample_badge
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy,
+    monkeypatch: pytest.MonkeyPatch,
+    sample_badge: int
+) -> None:
     """
     Comprueba que un error al editar una insignia
     provoca una reversión de la transacción.
@@ -994,11 +984,11 @@ def test_edit_badge_handles_database_error(
 
 
 def test_delete_badge_handles_database_error(
-    authenticated_client,
-    database,
-    monkeypatch,
-    sample_badge
-):
+    authenticated_client: FlaskClient,
+    database: SQLAlchemy,
+    monkeypatch: pytest.MonkeyPatch,
+    sample_badge: int
+) -> None:
     """
     Comprueba que un error al eliminar una insignia
     provoca una reversión de la transacción.

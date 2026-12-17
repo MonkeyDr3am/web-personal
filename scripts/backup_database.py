@@ -12,7 +12,7 @@ from datetime import datetime
 from pathlib import Path
 
 # Directorio raíz del proyecto.
-PROJECT_DIR = Path(__file__).resolve().parent
+PROJECT_DIR = Path(__file__).resolve().parents[1]
 
 # Base de datos original.
 DATABASE_PATH = PROJECT_DIR / "instance" / "web_personal.db"

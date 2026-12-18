@@ -165,6 +165,19 @@
         gap: 19px;
     }
 
+    .contact-example-notice {
+        gap: 12px;
+        padding: 19px 17px;
+    }
+
+    .contact-example-notice h3 {
+        font-size: 1.05rem;
+    }
+
+    .contact-example-notice p {
+        font-size: 0.86rem;
+    }
+
     .contact-sensitive-notice {
         gap: 12px;
         padding: 19px 17px;
@@ -282,6 +295,10 @@
 
     .privacy-document-header h2 {
         font-size: 1.5rem;
+    }
+
+    .privacy-notice {
+        padding: 15px;
     }
 
     .privacy-article {

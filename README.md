@@ -259,19 +259,23 @@ python -m pytest --cov=app --cov-report=term-missing
 
 ## 🔧 Scripts auxiliares
 
-El repositorio incluye herramientas para tareas de mantenimiento:
+El repositorio incluye herramientas opcionales para tareas de mantenimiento y administración:
 
-- **`update_code_stats.py`:** analiza los lenguajes y las líneas de código mediante GitHub Linguist y actualiza las estadísticas almacenadas en SQLite.
+- **`update_code_stats.py`:** analiza los lenguajes y las líneas de código mediante GitHub Linguist y actualiza las estadísticas almacenadas en SQLite.Para utilizar este script es necesario tener GitHub Linguist instalado y correctamente configurado en el entorno. No es una dependencia necesaria para ejecutar la aplicación.
 - **`backup_database.py`:** genera una copia de seguridad de SQLite, comprueba su integridad y la cifra mediante GPG con AES-256.
 - **`restore_test.py`:** descifra una copia de seguridad y realiza una restauración independiente para comprobar su integridad y la coincidencia de tablas y registros.
 
 Para utilizar las herramientas de copias de seguridad se necesita tener GPG instalado. También hay que comprobar que la ruta de la base de datos configurada coincide con la que utiliza el script de copia de seguridad.
 
+Estos scripts son independientes de la ejecución habitual de la aplicación y sus requisitos adicionales dependen de las tareas que se quieran realizar.
+
 ## 🌍 Despliegue
 
-La aplicación está preparada para ejecutarse en un entorno de producción compatible con Flask y WSGI.
+Estos scripts son independientes de la ejecución habitual de la aplicación y sus requisitos adicionales dependen de las tareas que se quieran realizar.
 
-La configuración de producción debe incluir, entre otras medidas:
+Estos scripts son independientes de la ejecución habitual de la aplicación y sus requisitos adicionales dependen de las tareas que se quieran realizar.
+
+Entre otros aspectos, se deben configurar:
 
 - Una `SECRET_KEY` privada y segura.
 - Una base de datos correctamente configurada.
@@ -279,6 +283,11 @@ La configuración de producción debe incluir, entre otras medidas:
 - Cookies seguras.
 - Cabeceras de seguridad adaptadas al entorno.
 - Variables de entorno independientes de las incluidas en el repositorio.
+- Los servicios externos que se deseen utilizar, como el proveedor de correo electrónico.
+
+Algunas funcionalidades auxiliares pueden requerir herramientas adicionales, como GPG para las copias de seguridad cifradas o GitHub Linguist para generar las estadísticas del código fuente.
+
+La configuración de los servicios externos, las dependencias adicionales y las medidas de seguridad debe adaptarse a cada instalación.
 
 ## 👨‍💻 Autor
 

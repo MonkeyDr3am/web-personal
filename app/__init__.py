@@ -4,7 +4,6 @@ Inicialización de la aplicación Flask.
 
 import os
 
-from dotenv import load_dotenv
 from flask import Flask, abort, current_app, render_template
 
 from app.commands import register_commands
@@ -20,9 +19,6 @@ def create_app(config_object=None):
     Permite seleccionar una configuración específica,
     por ejemplo, la configuración de pruebas.
     """
-
-    # Cargar las variables de entorno.
-    load_dotenv()
 
     app = Flask(__name__, instance_relative_config=True)
 

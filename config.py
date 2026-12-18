@@ -3,14 +3,22 @@ Configuración general de la aplicación.
 """
 
 import os
+from pathlib import Path
 from typing import ClassVar
+
+from dotenv import load_dotenv
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 INSTANCE_DIR = os.path.join(BASE_DIR, "instance")
 
+# Cargar las variables de entorno desde el archivo .env del proyecto.
+load_dotenv(Path(BASE_DIR) / ".env")
+
 
 class Config:
     """Configuración base de Flask."""
+
+    DEBUG = False
 
     SECRET_KEY = os.getenv("SECRET_KEY")
 
@@ -82,6 +90,12 @@ class Config:
     HSTS_ENABLED = os.getenv(
         "HSTS_ENABLED", "False"
     ).strip().lower() == "true"
+
+
+class DevelopmentConfig(Config):
+    """Configuración para desarrollo."""
+
+    DEBUG = True
 
 
 class TestingConfig(Config):

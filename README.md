@@ -131,8 +131,8 @@ Se recomienda utilizar un entorno virtual para aislar las dependencias del proye
 ### 1. 📥 Clonar el repositorio
 
 ```bash
-git clone https://github.com/TU_USUARIO/TU_REPOSITORIO.git
-cd TU_REPOSITORIO
+git clone https://github.com/MonkeyDr3am/web-personal.git
+cd web-personal
 ```
 
 ### 2. 🐍 Crear y activar el entorno virtual

@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Inicio | Mi espacio digital{% endblock %}
+
+{% block content %}
+
+<!-- PRESENTACIÓN PRINCIPAL -->
+<section class="hero">
+
+    <div class="container">
+
+        <div class="hero-content">
+
+            <span class="hero-label">
+                Portfolio personal y tecnológico
+            </span>
+
+            <h1>
+                Aprender, construir y compartir.
+            </h1>
+
+            <p class="hero-description">
+                Un espacio personal donde reúno mis proyectos,
+                conocimientos y certificaciones relacionados con
+                la informática y la tecnología.
+
+                Una forma de mostrar lo que voy aprendiendo,
+                experimentar con nuevas herramientas y compartir
+                el resultado de mi trabajo.
+            </p>
+
+            <div class="hero-actions">
+
+                <a href="{{ url_for('main.portfolio') }}" class="button">
+                    Explorar proyectos
+                </a>
+
+                <a href="{{ url_for('main.contact') }}" class="button button-secondary">
+                    Contactar
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- SECCIONES DESTACADAS -->
+<section class="section">
+
+    <div class="container">
+
+        <div class="section-heading">
+
+            <span class="eyebrow">
+                Explora la web
+            </span>
+
+            <h2>
+                Un poco de lo que encontrarás aquí
+            </h2>
+
+            <p>
+                Este espacio está organizado para mostrar diferentes
+                aspectos de mi aprendizaje y actividad tecnológica.
+            </p>
+
+        </div>
+
+
+        <div class="cards-grid">
+
+            <!-- PORTFOLIO -->
+            <article class="info-card">
+
+                <h3>Proyectos</h3>
+
+                <p>
+                    Una recopilación de proyectos personales,
+                    académicos y prácticos, junto con las tecnologías
+                    y herramientas utilizadas para desarrollarlos.
+                </p>
+
+                <a href="{{ url_for('main.portfolio') }}" class="card-link">
+                    Ver proyectos →
+                </a>
+
+            </article>
+
+
+            <!-- INSIGNIAS -->
+            <article class="info-card">
+
+                <h3>Insignias y certificaciones</h3>
+
+                <p>
+                    Un espacio dedicado a las certificaciones,
+                    insignias y reconocimientos obtenidos durante
+                    mi formación y aprendizaje.
+                </p>
+
+                <a href="{{ url_for('main.badges') }}" class="card-link">
+                    Ver credenciales →
+                </a>
+
+            </article>
+
+
+            <!-- SOBRE ESTA WEB -->
+            <article class="info-card">
+
+                <h3>Sobre esta web</h3>
+
+                <p>
+                    Descubre cómo está construida esta página,
+                    qué tecnologías utiliza y qué decisiones
+                    hay detrás de su desarrollo.
+                </p>
+
+                <a href="{{ url_for('main.about') }}" class="card-link">
+                    Conocer la web →
+                </a>
+
+            </article>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,403 @@
+/* =========================================
+   1. TABLETS Y PANTALLAS MEDIANAS
+   ========================================= */
+
+@media (max-width: 900px) {
+
+    .nav-content {
+        gap: 16px;
+    }
+
+    .nav-links {
+        gap: 16px;
+    }
+
+    .cards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .hero {
+        padding: 85px 0;
+    }
+
+    .portfolio-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .badges-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .about-tech-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+
+/* =========================================
+   2. MÓVILES
+   ========================================= */
+
+@media (max-width: 680px) {
+
+    .nav-container {
+        min-height: 68px;
+        position: relative;
+    }
+
+    .menu-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .nav-content {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: -4.35%;
+        width: 108.7%;
+
+        padding: 20px 5%;
+
+        flex-direction: column;
+        align-items: stretch;
+        gap: 20px;
+
+        background-color: var(--color-primary);
+        box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+    }
+
+    .nav-content.is-open {
+        display: flex;
+    }
+
+    .nav-links {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+    }
+
+    .nav-links a {
+        display: block;
+        padding: 5px 0;
+    }
+
+    .nav-actions {
+        justify-content: flex-start;
+    }
+
+    .hero {
+        padding: 70px 0;
+    }
+
+    .hero h1 {
+        letter-spacing: -1px;
+    }
+
+    .hero-description {
+        font-size: 1rem;
+    }
+
+    .cards-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .section {
+        padding: 60px 0;
+    }
+
+    .footer-content {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .footer-links {
+        flex-wrap: wrap;
+    }
+
+    .portfolio-section,
+    .badges-section {
+        padding: 20px 0 60px;
+    }
+
+    .portfolio-grid,
+    .badges-grid {
+        grid-template-columns: 1fr;
+        gap: 22px;
+    }
+
+    .portfolio-card-content,
+    .badge-card-content {
+        padding: 22px;
+    }
+
+    .portfolio-card h2 {
+        font-size: 1.3rem;
+    }
+
+    .badge-card-image {
+        min-height: 170px;
+    }
+
+    .badge-card-image img {
+        height: 145px;
+    }
+
+    .portfolio-empty,
+    .badges-empty-state {
+        padding: 45px 22px;
+    }
+
+    /* Formulario de contacto */
+
+    .contact-section {
+        padding: 20px 0 60px;
+    }
+
+    .contact-content {
+        padding: 24px 18px;
+    }
+
+    .contact-form {
+        gap: 19px;
+    }
+
+    .contact-example-notice {
+        gap: 12px;
+        padding: 19px 17px;
+    }
+
+    .contact-example-notice h3 {
+        font-size: 1.05rem;
+    }
+
+    .contact-example-notice p {
+        font-size: 0.86rem;
+    }
+
+    .contact-sensitive-notice {
+        gap: 12px;
+        padding: 19px 17px;
+    }
+
+    .contact-sensitive-notice h3 {
+        font-size: 1.05rem;
+    }
+
+    .contact-sensitive-notice p,
+    .contact-sensitive-notice li {
+        font-size: 0.86rem;
+    }
+
+    .contact-privacy-notice {
+        gap: 12px;
+        padding: 19px 17px;
+    }
+
+    .contact-privacy-notice h3 {
+        font-size: 1.05rem;
+    }
+
+    .contact-privacy-notice p {
+        font-size: 0.86rem;
+    }
+
+    .contact-privacy-checkbox {
+        padding: 13px 14px;
+        column-gap: 9px;
+    }
+
+    .contact-privacy-checkbox label {
+        font-size: 0.86rem;
+    }
+
+    .contact-privacy-checkbox small {
+        font-size: 0.78rem;
+    }
+
+    .about-section {
+        padding: 20px 0 60px;
+    }
+
+    .about-block {
+        margin-bottom: 48px;
+    }
+
+    .about-tech-grid,
+    .about-architecture,
+    .about-theme-grid,
+    .about-code-list {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .about-tech-card,
+    .about-architecture-item,
+    .about-theme-card {
+        padding: 22px;
+    }
+
+    .about-code-overview {
+        padding: 19px 16px;
+        gap: 17px;
+    }
+
+    .about-code-summary {
+        padding: 25px 18px;
+    }
+
+    .about-code-total {
+        font-size: 2.15rem;
+    }
+
+    .about-code-metrics {
+        gap: 10px;
+    }
+
+    .about-code-metric {
+        padding: 13px 11px;
+    }
+
+    .about-code-metric-value {
+        font-size: 1.3rem;
+    }
+
+    .about-code-metric-label {
+        font-size: 0.8rem;
+    }
+
+    .about-code-details {
+        font-size: 0.78rem;
+    }
+
+    .about-repository {
+        padding: 22px;
+    }
+
+    /* Política de privacidad */
+
+    .privacy-section {
+        padding: 35px 0 60px;
+    }
+
+    .privacy-content {
+        padding: 28px 22px;
+        border-radius: var(--radius-medium);
+    }
+
+    .privacy-document-header {
+        padding-bottom: 22px;
+        margin-bottom: 28px;
+    }
+
+    .privacy-document-header h2 {
+        font-size: 1.5rem;
+    }
+
+    .privacy-notice {
+        padding: 15px;
+    }
+
+    .privacy-article {
+        margin-bottom: 32px;
+    }
+
+    .privacy-article h2 {
+        font-size: 1.2rem;
+    }
+
+    .privacy-article p {
+        font-size: 0.95rem;
+        line-height: 1.75;
+    }
+
+    .privacy-article li {
+        font-size: 0.94rem;
+        line-height: 1.7;
+    }
+
+    .privacy-subsection {
+        padding: 18px;
+        margin: 22px 0;
+    }
+}
+
+
+/* =========================================
+   3. MÓVILES PEQUEÑOS
+   ========================================= */
+
+@media (max-width: 380px) {
+
+    .hero-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .button {
+        width: 100%;
+    }
+
+    .info-card {
+        padding: 22px;
+    }
+
+    /* Formulario de contacto */
+
+    .contact-submit {
+        width: 100%;
+    }
+
+    .about-code-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .about-repository .button {
+        width: 100%;
+        text-align: center;
+    }
+
+    /* Política de privacidad */
+
+    .privacy-content {
+        padding: 24px 17px;
+    }
+
+    .privacy-document-header h2 {
+        font-size: 1.35rem;
+    }
+
+    .privacy-article h2 {
+        font-size: 1.12rem;
+    }
+
+    .privacy-article ul {
+        padding-left: 22px;
+    }
+
+    .privacy-subsection {
+        padding: 15px;
+    }
+}
+
+
+/* =========================================
+   4. ACCESIBILIDAD: MOVIMIENTO REDUCIDO
+   ========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}

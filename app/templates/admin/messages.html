@@ -1,0 +1,243 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Mensajes recibidos{% endblock %}
+
+{% block content %}
+
+<section class="admin-section">
+
+    <div class="admin-section-header">
+        <div>
+            <h1>Mensajes recibidos</h1>
+            <p>
+                Consulta y administra los mensajes enviados desde
+                el formulario de contacto.
+            </p>
+        </div>
+    </div>
+
+    {% if expired_messages_count > 0 %}
+
+        <div class="admin-expired-messages-notice">
+
+            <div>
+                <strong>
+                    Hay {{ expired_messages_count }}
+                    {% if expired_messages_count == 1 %}
+                        mensaje cuyo plazo de conservación ha terminado.
+                    {% else %}
+                        mensajes cuyo plazo de conservación ha terminado.
+                    {% endif %}
+                </strong>
+
+                <p>
+                    Puedes revisar estos mensajes y eliminarlos
+                    cuando lo consideres oportuno.
+                </p>
+            </div>
+
+            <form
+                method="POST"
+                action="{{ url_for('admin.delete_expired_messages') }}"
+                data-confirm="¿Estás seguro de que quieres eliminar los {{ expired_messages_count }} mensajes cuyo plazo de conservación ha terminado? Esta acción no se puede deshacer."
+            >
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <button
+                    type="submit"
+                    class="admin-button admin-button-danger"
+                >
+                    Eliminar mensajes caducados
+                </button>
+            </form>
+
+        </div>
+
+    {% endif %}
+
+    {% if messages %}
+
+        <div
+            class="admin-table-container"
+            tabindex="0"
+            role="region"
+            aria-label="Tabla de mensajes recibidos"
+        >
+
+            <table class="admin-table">
+
+                <caption>
+                        Listado de mensajes y consultas recibidas
+                </caption>
+
+                <thead>
+                    <tr>
+                        <th scope="col">Lectura</th>
+                        <th scope="col">Consulta</th>
+                        <th scope="col">Fecha de cierre</th>
+                        <th scope="col">Remitente</th>
+                        <th scope="col">Asunto</th>
+                        <th scope="col">Fecha de recepción</th>
+                        <th scope="col">Conservación</th>
+                        <th scope="col">Estado del correo</th>
+                        <th scope="col">Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for message in messages %}
+
+                        {% set retention = message_retention[message.id] %}
+
+                        <tr class="admin-message-row admin-message-row-{{ retention.status }}">
+
+                            <td>
+                                {% if message.is_read %}
+                                    <span class="admin-status admin-status-read">
+                                        Leído
+                                    </span>
+                                {% else %}
+                                    <span class="admin-status admin-status-unread">
+                                        No leído
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if message.closed_at %}
+                                    <span class="admin-status admin-status-closed">
+                                        Cerrada
+                                    </span>
+                                {% else %}
+                                    <span class="admin-status admin-status-open">
+                                        Abierta
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if message.closed_at %}
+                                    {{ message.closed_at.strftime("%d/%m/%Y %H:%M") }}
+                                {% else %}
+                                    <span class="admin-text-muted">—</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <strong>{{ message.name }}</strong>
+                                <br>
+                                <small>{{ message.email }}</small>
+                            </td>
+
+                            <td>{{ message.subject }}</td>
+
+                            <td>
+                                {{ message.created_at.strftime("%d/%m/%Y %H:%M") }}
+                            </td>
+
+                            <td>
+                                {% if retention.status == "open" %}
+
+                                    <span class="admin-status admin-status-open">
+                                        Sin iniciar
+                                    </span>
+
+                                {% elif retention.status == "active" %}
+
+                                    <span class="admin-status admin-status-active">
+                                        Dentro del plazo
+                                    </span>
+
+                                    <small class="admin-retention-date">
+                                        Hasta {{ retention.deadline.strftime("%d/%m/%Y") }}
+                                    </small>
+
+                                {% elif retention.status == "expiring" %}
+
+                                    <span class="admin-status admin-status-expiring">
+                                        Próximo a caducar
+                                    </span>
+
+                                    <small class="admin-retention-date">
+                                        Hasta {{ retention.deadline.strftime("%d/%m/%Y") }}
+                                    </small>
+
+                                {% elif retention.status == "expired" %}
+
+                                    <span class="admin-status admin-status-expired">
+                                        Plazo cumplido
+                                    </span>
+
+                                    <small class="admin-retention-date">
+                                        Venció el {{ retention.deadline.strftime("%d/%m/%Y") }}
+                                    </small>
+
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ message.email_status }}
+                            </td>
+
+                            <td>
+                                <div class="admin-table-actions">
+
+                                    <a
+                                        href="{{ url_for('admin.view_message', message_id=message.id) }}"
+                                        class="admin-button"
+                                    >
+                                        Ver mensaje
+                                    </a>
+
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for('admin.delete_message', message_id=message.id) }}"
+                                        data-confirm="¿Estás seguro de que quieres eliminar este mensaje? Esta acción no se puede deshacer."
+                                    >
+                                        <input
+                                            type="hidden"
+                                            name="csrf_token"
+                                            value="{{ csrf_token() }}"
+                                        >
+
+                                        <button
+                                            type="submit"
+                                            class="admin-button admin-button-danger"
+                                        >
+                                            Eliminar
+                                        </button>
+                                    </form>
+
+                                </div>
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <div class="admin-empty-state">
+            <h2>Todavía no hay mensajes</h2>
+
+            <p>
+                Cuando haya un mensaje, aparecerá aquí.
+            </p>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

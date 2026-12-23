@@ -1,0 +1,1291 @@
+/* =========================================
+   1. VARIABLES Y CONFIGURACIÓN GENERAL
+   ========================================= */
+
+:root {
+    --admin-background: #1E1611;
+    --admin-surface: #302019;
+    --admin-surface-secondary: #3A281F;
+
+    --admin-primary: #7B2CBF;
+    --admin-primary-hover: #9146D2;
+
+    --admin-accent: #FF6B00;
+    --admin-accent-hover: #FF8126;
+
+    --admin-text: #F4F0EC;
+    --admin-text-secondary: #C1A18A;
+
+    --admin-border: #594034;
+
+    --admin-danger: #C0392B;
+    --admin-danger-hover: #E04B3F;
+
+    --admin-success-bg: #24452E;
+    --admin-success-text: #D8F5DE;
+
+    --admin-error-bg: #542820;
+    --admin-error-text: #FFE0D5;
+
+    --admin-radius-small: 8px;
+    --admin-radius-medium: 14px;
+    --admin-radius-large: 20px;
+
+    --admin-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
+
+    --admin-transition: 0.25s ease;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+.admin-body {
+    min-height: 100vh;
+    margin: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    background: var(--admin-background);
+    color: var(--admin-text);
+
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.6;
+}
+
+.admin-body a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.admin-body button,
+.admin-body input,
+.admin-body textarea {
+    font: inherit;
+}
+
+.admin-body button:focus-visible,
+.admin-body a:focus-visible,
+.admin-body input:focus-visible,
+.admin-body textarea:focus-visible {
+    outline: 3px solid var(--admin-accent);
+    outline-offset: 3px;
+}
+
+
+/* =========================================
+   2. CABECERA
+   ========================================= */
+
+.skip-link {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 2000;
+
+    padding: 12px 18px;
+
+    background: var(--color-primary);
+    color: #FFFFFF;
+
+    border-radius: var(--radius-small);
+
+    transform: translateY(-150%);
+}
+
+.skip-link:focus {
+    transform: translateY(0);
+}
+
+.admin-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+
+    background: var(--admin-surface);
+    border-bottom: 1px solid var(--admin-border);
+
+    box-shadow: 0 3px 14px rgba(0, 0, 0, 0.15);
+}
+
+.admin-header-content {
+    width: min(1150px, 92%);
+    min-height: 76px;
+    margin: 0 auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.admin-brand {
+    color: var(--admin-text);
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+
+    transition: color var(--admin-transition);
+}
+
+.admin-brand:hover {
+    color: var(--admin-accent);
+}
+
+.admin-user {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.admin-user span {
+    color: var(--admin-text-secondary);
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.admin-logout {
+    padding: 9px 16px;
+
+    border: 1px solid var(--admin-primary);
+    border-radius: var(--admin-radius-small);
+
+    background: var(--admin-primary);
+    color: #FFFFFF;
+
+    font-size: 0.9rem;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        background var(--admin-transition),
+        transform var(--admin-transition);
+}
+
+.admin-logout:hover {
+    background: var(--admin-primary-hover);
+    transform: translateY(-2px);
+}
+
+
+/* =========================================
+   3. CONTENIDO PRINCIPAL
+   ========================================= */
+
+main {
+    width: min(1150px, 92%);
+    margin: 0 auto;
+    padding: 45px 0 70px;
+    flex: 1;
+}
+
+.admin-section {
+    width: 100%;
+}
+
+.admin-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+
+    margin-bottom: 35px;
+}
+
+.admin-section-header h1 {
+    margin: 0 0 8px;
+
+    color: var(--admin-text);
+    font-size: clamp(1.8rem, 4vw, 2.4rem);
+    line-height: 1.2;
+}
+
+.admin-section-header p {
+    margin: 0;
+    color: var(--admin-text-secondary);
+}
+
+
+/* =========================================
+   4. BOTONES
+   ========================================= */
+
+.admin-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    width: auto;
+    min-height: 42px;
+    padding: 10px 16px;
+
+    border: 1px solid transparent;
+    border-radius: var(--admin-radius-small);
+
+    background: var(--admin-accent);
+    color: #1E1611;
+
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.3;
+
+    text-align: center;
+    white-space: nowrap;
+
+    cursor: pointer;
+
+    transition:
+        background var(--admin-transition),
+        color var(--admin-transition),
+        border-color var(--admin-transition),
+        transform var(--admin-transition);
+}
+
+.admin-button:hover {
+    background: var(--admin-accent-hover);
+    color: #1E1611;
+    text-decoration: none;
+    transform: translateY(-2px);
+}
+
+.admin-button-primary {
+    background: var(--admin-accent);
+    color: #1E1611;
+}
+
+.admin-button-primary:hover {
+    background: var(--admin-accent-hover);
+    color: #1E1611;
+}
+
+.admin-button-secondary {
+    background: transparent;
+    border-color: var(--admin-primary);
+    color: var(--admin-text);
+}
+
+.admin-button-secondary:hover {
+    background: var(--admin-primary);
+    border-color: var(--admin-primary);
+    color: #FFFFFF;
+}
+
+.admin-button-danger {
+    background: var(--admin-danger);
+    color: #FFFFFF;
+}
+
+.admin-button-danger:hover {
+    background: var(--admin-danger-hover);
+    color: #FFFFFF;
+}
+
+
+/* =========================================
+   5. TABLAS DE GESTIÓN
+   ========================================= */
+
+.admin-table-container {
+    width: 100%;
+    overflow-x: auto;
+
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius-medium);
+
+    background: var(--admin-surface);
+    box-shadow: var(--admin-shadow);
+}
+
+.admin-table-container:focus-visible {
+    outline: 3px solid var(--admin-accent);
+    outline-offset: 4px;
+}
+
+.admin-table {
+    width: 100%;
+    min-width: 1250px;
+
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.admin-table caption {
+    padding: 0.75rem 1rem;
+    color: var(--admin-text);
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-align: left;
+    caption-side: top;
+}
+
+.admin-table th {
+    padding: 17px 18px;
+
+    background: var(--admin-surface-secondary);
+    color: var(--admin-text);
+
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+
+    border-bottom: 1px solid var(--admin-border);
+}
+
+.admin-table td {
+    padding: 17px 18px;
+
+    color: var(--admin-text-secondary);
+    font-size: 0.92rem;
+
+    border-bottom: 1px solid var(--admin-border);
+    vertical-align: middle;
+}
+
+.admin-table tbody tr {
+    transition: background var(--admin-transition);
+}
+
+.admin-table tbody tr:hover {
+    background: var(--admin-surface-secondary);
+}
+
+.admin-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.admin-table td strong {
+    color: var(--admin-text);
+}
+
+.admin-table-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.admin-table-actions form {
+    display: flex;
+    margin: 0;
+}
+
+.admin-table-actions .admin-button {
+    min-height: 36px;
+    padding: 8px 12px;
+    font-size: 0.82rem;
+}
+
+
+/* =========================================
+   6. INDICADORES DE ESTADO
+   ========================================= */
+
+.admin-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 5px 11px;
+    border-radius: 50px;
+
+    background: var(--admin-surface-secondary);
+    color: var(--admin-text-secondary);
+
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.admin-status-success {
+    background: #24452E;
+    color: #D8F5DE;
+}
+
+/* Estados de las consultas */
+
+.admin-status-open {
+    background: rgba(193, 161, 138, 0.15);
+    color: var(--admin-text-secondary);
+}
+
+.admin-status-closed {
+    background: rgba(123, 44, 191, 0.2);
+    color: #D9B8F5;
+}
+
+/* Estados de conservación */
+
+.admin-status-active {
+    background: var(--admin-success-bg);
+    color: var(--admin-success-text);
+}
+
+.admin-status-expiring {
+    background: #604719;
+    color: #FFE2A3;
+}
+
+.admin-status-expired {
+    background: #642D2D;
+    color: #FFD5D5;
+}
+
+/* Texto secundario */
+
+.admin-text-muted {
+    color: var(--admin-text-secondary);
+    opacity: 0.75;
+}
+
+
+/* =========================================
+   6.1. ESTADOS DE CONSERVACIÓN EN LA TABLA
+   ========================================= */
+
+/* Consulta abierta o dentro del plazo */
+
+.admin-table tbody tr.admin-message-row-open,
+.admin-table tbody tr.admin-message-row-active {
+    background: transparent;
+}
+
+/* Próximo a cumplir los tres meses */
+
+.admin-table tbody tr.admin-message-row-expiring {
+    background: rgba(255, 193, 7, 0.10);
+}
+
+.admin-table tbody tr.admin-message-row-expiring:hover {
+    background: rgba(255, 193, 7, 0.17);
+}
+
+/* Plazo de conservación cumplido */
+
+.admin-table tbody tr.admin-message-row-expired {
+    background: rgba(192, 57, 43, 0.16);
+}
+
+.admin-table tbody tr.admin-message-row-expired:hover {
+    background: rgba(192, 57, 43, 0.25);
+}
+
+/* Fecha límite de conservación */
+
+.admin-retention-date {
+    display: block;
+    margin-top: 6px;
+
+    color: var(--admin-text-secondary);
+    font-size: 0.78rem;
+    line-height: 1.4;
+}
+
+
+/* =========================================
+   6.2. AVISO DE MENSAJES CADUCADOS
+   ========================================= */
+
+.admin-expired-messages-notice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+
+    margin-bottom: 25px;
+    padding: 22px 24px;
+
+    border: 1px solid rgba(192, 57, 43, 0.55);
+    border-left: 5px solid var(--admin-danger);
+    border-radius: var(--admin-radius-medium);
+
+    background: rgba(192, 57, 43, 0.13);
+}
+
+.admin-expired-messages-notice > div {
+    flex: 1;
+    min-width: 220px;
+}
+
+.admin-expired-messages-notice strong {
+    display: block;
+    margin-bottom: 6px;
+
+    color: #FFD5D5;
+    font-size: 1rem;
+}
+
+.admin-expired-messages-notice p {
+    margin: 0;
+
+    color: var(--admin-text-secondary);
+    font-size: 0.9rem;
+}
+
+.admin-expired-messages-notice form {
+    margin: 0;
+}
+
+
+/* =========================================
+   7. ESTADOS VACÍOS
+   ========================================= */
+
+.admin-empty-state {
+    padding: 65px 30px;
+
+    border: 1px dashed var(--admin-border);
+    border-radius: var(--admin-radius-large);
+
+    background: var(--admin-surface);
+    text-align: center;
+}
+
+.admin-empty-state h2 {
+    margin: 0 0 12px;
+    color: var(--admin-text);
+    font-size: 1.5rem;
+}
+
+.admin-empty-state p {
+    max-width: 520px;
+    margin: 0 auto 25px;
+
+    color: var(--admin-text-secondary);
+}
+
+.admin-empty-state .admin-button {
+    margin-top: 5px;
+}
+
+
+/* =========================================
+   8. FORMULARIOS DE GESTIÓN
+   ========================================= */
+
+.admin-form-container {
+    width: 100%;
+    max-width: 800px;
+    padding: 32px;
+
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius-large);
+
+    background: var(--admin-surface);
+    box-shadow: var(--admin-shadow);
+}
+
+.admin-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+
+    margin-bottom: 24px;
+}
+
+.admin-form-group label {
+    color: var(--admin-text);
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+.admin-form-group small {
+    color: var(--admin-text-secondary);
+    font-size: 0.85rem;
+}
+
+.admin-input {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 14px;
+
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius-small);
+
+    background: var(--admin-background);
+    color: var(--admin-text);
+
+    font-size: 0.95rem;
+
+    transition:
+        border-color var(--admin-transition),
+        box-shadow var(--admin-transition);
+}
+
+.admin-input::placeholder {
+    color: #927968;
+}
+
+.admin-input:focus {
+    border-color: var(--admin-primary-hover);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(123, 44, 191, 0.2);
+}
+
+textarea.admin-input {
+    min-height: 150px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+input[type="date"].admin-input {
+    color-scheme: dark;
+}
+
+.admin-form-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    margin: 8px 0 28px;
+    padding: 15px;
+
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius-small);
+
+    background: var(--admin-surface-secondary);
+}
+
+.admin-form-checkbox input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--admin-primary);
+    cursor: pointer;
+}
+
+.admin-form-checkbox label {
+    color: var(--admin-text);
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.admin-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+
+    margin-top: 32px;
+    padding-top: 24px;
+
+    border-top: 1px solid var(--admin-border);
+}
+
+.admin-form-error {
+    color: #FF8A80;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+
+/* =========================================
+   9. MENSAJES FLASH
+   ========================================= */
+
+.admin-flashes {
+    margin-bottom: 28px;
+}
+
+.admin-alert {
+    padding: 14px 18px;
+    margin-bottom: 12px;
+
+    border: 1px solid transparent;
+    border-radius: var(--admin-radius-small);
+
+    font-size: 0.92rem;
+    line-height: 1.5;
+}
+
+.admin-alert-success {
+    background: var(--admin-success-bg);
+    border-color: #356B43;
+    color: var(--admin-success-text);
+}
+
+.admin-alert-danger,
+.admin-alert-warning {
+    background: var(--admin-error-bg);
+    border-color: #874234;
+    color: var(--admin-error-text);
+}
+
+.admin-alert-info {
+    background: #253B52;
+    border-color: #365D83;
+    color: #D8E9FA;
+}
+
+
+/* =========================================
+   10. LOGIN
+   ========================================= */
+
+.login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    min-height: 65vh;
+    padding: 30px 0;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 450px;
+    padding: 38px;
+
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius-large);
+
+    background: var(--admin-surface);
+    box-shadow: var(--admin-shadow);
+}
+
+.login-label {
+    display: inline-block;
+    margin-bottom: 10px;
+
+    color: var(--admin-accent);
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.login-card h1 {
+    margin: 5px 0 15px;
+
+    color: var(--admin-text);
+    font-size: 1.8rem;
+    line-height: 1.25;
+}
+
+.login-card p {
+    margin-bottom: 28px;
+    color: var(--admin-text-secondary);
+    line-height: 1.6;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+
+    margin: 22px 0;
+}
+
+.form-group label {
+    color: var(--admin-text);
+    font-size: 0.92rem;
+    font-weight: 700;
+}
+
+.login-card .admin-button {
+    width: 100%;
+    margin-top: 8px;
+}
+
+.form-error {
+    color: #FF8A80;
+    font-size: 0.85rem;
+}
+
+.back-link {
+    display: inline-block;
+    margin-top: 25px;
+
+    color: var(--admin-accent);
+    font-size: 0.92rem;
+    font-weight: 600;
+}
+
+.back-link:hover {
+    color: var(--admin-accent-hover);
+    text-decoration: underline;
+}
+
+
+/* =========================================
+   11. DASHBOARD
+   ========================================= */
+
+.dashboard-heading {
+    margin-bottom: 38px;
+}
+
+.dashboard-heading h1 {
+    margin: 8px 0 12px;
+
+    color: var(--admin-text);
+    font-size: clamp(1.9rem, 4vw, 2.5rem);
+    line-height: 1.2;
+}
+
+.dashboard-heading p {
+    color: var(--admin-text-secondary);
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+
+    margin-bottom: 30px;
+}
+
+.dashboard-card {
+    padding: 27px;
+
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius-medium);
+
+    background: var(--admin-surface);
+    box-shadow: var(--admin-shadow);
+
+    transition:
+        transform var(--admin-transition),
+        border-color var(--admin-transition);
+}
+
+.dashboard-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--admin-primary);
+}
+
+.dashboard-card h2 {
+    margin: 0 0 12px;
+    color: var(--admin-accent);
+    font-size: 1.25rem;
+}
+
+.dashboard-card p {
+    margin: 0;
+    color: var(--admin-text-secondary);
+    line-height: 1.6;
+}
+
+.dashboard-card-link {
+    display: inline-block;
+    margin-top: 18px;
+
+    color: var(--admin-accent);
+    font-weight: 700;
+    text-decoration: none;
+
+    transition: color var(--admin-transition);
+}
+
+.dashboard-card-link:hover {
+    color: var(--admin-accent-hover);
+    text-decoration: underline;
+}
+
+.dashboard-card-link:focus-visible {
+    outline: 2px solid var(--admin-accent);
+    outline-offset: 4px;
+    border-radius: 2px;
+}
+
+.dashboard-card-disabled {
+    opacity: 0.75;
+}
+
+.dashboard-card-status {
+    display: inline-block;
+    margin-top: 18px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    background-color: var(--admin-surface);
+    color: var(--admin-text-muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.dashboard-message-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    margin-top: 20px;
+}
+
+.dashboard-message-stats span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 8px 12px;
+
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius-small);
+
+    background: var(--admin-surface-secondary);
+    color: var(--admin-text-secondary);
+
+    font-size: 0.85rem;
+}
+
+.dashboard-message-stats strong {
+    color: var(--admin-accent);
+    font-size: 0.95rem;
+}
+
+
+/* =========================================
+   12. ESTADOS DE LECTURA DE MENSAJES
+   ========================================= */
+
+.admin-status-read {
+    background: var(--admin-success-bg);
+    color: var(--admin-success-text);
+}
+
+.admin-status-unread {
+    background: rgba(255, 107, 0, 0.15);
+    color: #FFAB70;
+}
+
+
+/* =========================================
+   13. DETALLE DEL MENSAJE
+   ========================================= */
+
+.admin-message-detail {
+    width: 100%;
+    padding: 32px;
+
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius-large);
+
+    background: var(--admin-surface);
+    box-shadow: var(--admin-shadow);
+}
+
+
+/* Cabecera del mensaje */
+
+.admin-message-detail-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+
+    margin-bottom: 28px;
+    padding-bottom: 22px;
+
+    border-bottom: 1px solid var(--admin-border);
+}
+
+.admin-message-detail-header h2 {
+    margin: 0 0 12px;
+
+    color: var(--admin-text);
+    font-size: 1.45rem;
+    line-height: 1.3;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* Información del remitente */
+
+.admin-message-metadata {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+
+    margin-bottom: 30px;
+}
+
+.admin-message-metadata-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    min-width: 0;
+    padding: 16px;
+
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius-small);
+
+    background: var(--admin-surface-secondary);
+}
+
+.admin-message-metadata-item strong {
+    color: var(--admin-text);
+    font-size: 0.85rem;
+}
+
+.admin-message-metadata-item span,
+.admin-message-metadata-item a {
+    color: var(--admin-text-secondary);
+    font-size: 0.92rem;
+    overflow-wrap: anywhere;
+}
+
+.admin-message-metadata-item a {
+    color: var(--admin-accent);
+    transition: color var(--admin-transition);
+}
+
+.admin-message-metadata-item a:hover {
+    color: var(--admin-accent-hover);
+    text-decoration: underline;
+}
+
+
+/* Información adicional de conservación */
+
+.admin-message-metadata-item small {
+    margin-top: 4px;
+
+    color: var(--admin-text-secondary);
+    font-size: 0.82rem;
+    line-height: 1.5;
+}
+
+
+/* Contenido del mensaje */
+
+.admin-message-content {
+    margin-bottom: 30px;
+}
+
+.admin-message-content h3 {
+    margin: 0 0 14px;
+
+    color: var(--admin-text);
+    font-size: 1.1rem;
+}
+
+.admin-message-body {
+    min-height: 160px;
+    padding: 22px;
+
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius-small);
+
+    background: var(--admin-background);
+    color: var(--admin-text-secondary);
+
+    font-size: 0.95rem;
+    line-height: 1.8;
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+
+/* Acciones del mensaje */
+
+.admin-message-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+
+    padding-top: 24px;
+
+    border-top: 1px solid var(--admin-border);
+}
+
+.admin-message-actions form {
+    margin: 0;
+}
+
+
+/* =========================================
+   14. RESPONSIVE
+   ========================================= */
+
+@media (max-width: 900px) {
+
+    main {
+        padding-top: 35px;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-form-container {
+        padding: 26px;
+    }
+
+}
+
+@media (max-width: 700px) {
+
+    .admin-header-content {
+        align-items: flex-start;
+        flex-direction: column;
+        justify-content: center;
+        gap: 14px;
+
+        padding: 17px 0;
+    }
+
+    .admin-user {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    main {
+        padding-top: 28px;
+        padding-bottom: 45px;
+    }
+
+    .admin-section-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 18px;
+
+        margin-bottom: 26px;
+    }
+
+    .admin-section-header > .admin-button {
+        width: 100%;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-form-container {
+        padding: 22px;
+    }
+
+    .admin-form-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .admin-form-actions .admin-button {
+        width: 100%;
+    }
+
+    .login-container {
+        min-height: auto;
+        padding: 20px 0;
+    }
+
+    .login-card {
+        padding: 27px;
+    }
+
+    .admin-empty-state {
+        padding: 45px 22px;
+    }
+
+    .admin-message-detail {
+        padding: 23px;
+    }
+
+    .admin-message-metadata {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .admin-message-body {
+        padding: 17px;
+    }
+
+    .admin-message-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .admin-message-actions form,
+    .admin-message-actions .admin-button {
+        width: 100%;
+    }
+
+    .admin-expired-messages-notice {
+        align-items: stretch;
+        flex-direction: column;
+        padding: 20px;
+    }
+
+    .admin-expired-messages-notice .admin-button {
+        width: 100%;
+    }
+
+}
+
+@media (max-width: 420px) {
+
+    .admin-user {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .admin-logout {
+        width: 100%;
+    }
+
+    .admin-table-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .admin-table-actions form,
+    .admin-table-actions .admin-button {
+        width: 100%;
+    }
+
+    .admin-form-container {
+        padding: 18px;
+    }
+
+    .login-card {
+        padding: 23px;
+    }
+
+    .admin-message-detail {
+        padding: 18px;
+    }
+
+    .admin-message-detail-header h2 {
+        font-size: 1.25rem;
+    }
+
+    .dashboard-message-stats {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .dashboard-message-stats span {
+        justify-content: space-between;
+    }
+
+    .admin-expired-messages-notice {
+        padding: 17px;
+    }
+
+}
+
+
+/* =========================================
+   15. ACCESIBILIDAD
+   ========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+
+}

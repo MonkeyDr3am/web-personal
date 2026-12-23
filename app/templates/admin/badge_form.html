@@ -1,0 +1,231 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+
+<section class="admin-section">
+
+    <div class="admin-section-header">
+        <div>
+            <h1>{{ page_title }}</h1>
+
+            <p>
+                Introduce los datos de la insignia o certificación.
+            </p>
+        </div>
+    </div>
+
+    <div class="admin-form-container">
+
+        <form method="POST" novalidate>
+
+            {{ form.hidden_tag() }}
+
+            <div class="admin-form-group">
+                {{ form.title.label }}
+
+                {% if form.title.errors %}
+                    {{ form.title(
+                        class="admin-input",
+                        placeholder="Ej. Python for Everybody",
+                        aria_invalid="true",
+                        aria_describedby=form.title.id ~ "-error"
+                    ) }}
+
+                    <div
+                        id="{{ form.title.id }}-error"
+                        class="admin-form-error"
+                    >
+                        {% for error in form.title.errors %}
+                            <span>{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {{ form.title(
+                        class="admin-input",
+                        placeholder="Ej. Python for Everybody"
+                    ) }}
+                {% endif %}
+            </div>
+
+            <div class="admin-form-group">
+                {{ form.issuer.label }}
+
+                {% if form.issuer.errors %}
+                    {{ form.issuer(
+                        class="admin-input",
+                        placeholder="Ej. University of Michigan",
+                        aria_invalid="true",
+                        aria_describedby=form.issuer.id ~ "-error"
+                    ) }}
+
+                    <div
+                        id="{{ form.issuer.id }}-error"
+                        class="admin-form-error"
+                    >
+                        {% for error in form.issuer.errors %}
+                            <span>{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {{ form.issuer(
+                        class="admin-input",
+                        placeholder="Ej. University of Michigan"
+                    ) }}
+                {% endif %}
+            </div>
+
+            <div class="admin-form-group">
+                {{ form.platform.label }}
+
+                {% if form.platform.errors %}
+                    {{ form.platform(
+                        class="admin-input",
+                        placeholder="Ej. Coursera o Credly",
+                        aria_invalid="true",
+                        aria_describedby=form.platform.id ~ "-error"
+                    ) }}
+
+                    <div
+                        id="{{ form.platform.id }}-error"
+                        class="admin-form-error"
+                    >
+                        {% for error in form.platform.errors %}
+                            <span>{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {{ form.platform(
+                        class="admin-input",
+                        placeholder="Ej. Coursera o Credly"
+                    ) }}
+                {% endif %}
+            </div>
+
+            <div class="admin-form-group">
+                {{ form.badge_url.label }}
+
+                {% if form.badge_url.errors %}
+                    {{ form.badge_url(
+                        class="admin-input",
+                        placeholder="https://www.credly.com/badges/...",
+                        aria_invalid="true",
+                        aria_describedby=form.badge_url.id ~ "-error"
+                    ) }}
+
+                    <div
+                        id="{{ form.badge_url.id }}-error"
+                        class="admin-form-error"
+                    >
+                        {% for error in form.badge_url.errors %}
+                            <span>{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {{ form.badge_url(
+                        class="admin-input",
+                        placeholder="https://www.credly.com/badges/..."
+                    ) }}
+                {% endif %}
+            </div>
+
+            <div class="admin-form-group">
+                {{ form.image.label }}
+
+                {% if form.image.errors %}
+                    {{ form.image(
+                        class="admin-input",
+                        placeholder="img/badges/nombre-imagen.png",
+                        aria_invalid="true",
+                        aria_describedby=form.image.id ~ "-error"
+                    ) }}
+
+                    <div
+                        id="{{ form.image.id }}-error"
+                        class="admin-form-error"
+                    >
+                        {% for error in form.image.errors %}
+                            <span>{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {{ form.image(
+                        class="admin-input",
+                        placeholder="img/badges/nombre-imagen.png"
+                    ) }}
+                {% endif %}
+            </div>
+
+            <div class="admin-form-group">
+                {{ form.category.label }}
+
+                {% if form.category.errors %}
+                    {{ form.category(
+                        class="admin-input",
+                        placeholder="Ej. Programación, IA, Redes...",
+                        aria_invalid="true",
+                        aria_describedby=form.category.id ~ "-error"
+                    ) }}
+
+                    <div
+                        id="{{ form.category.id }}-error"
+                        class="admin-form-error"
+                    >
+                        {% for error in form.category.errors %}
+                            <span>{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {{ form.category(
+                        class="admin-input",
+                        placeholder="Ej. Programación, IA, Redes..."
+                    ) }}
+                {% endif %}
+            </div>
+
+            <div class="admin-form-group">
+                {{ form.issued_at.label }}
+
+                {% if form.issued_at.errors %}
+                    {{ form.issued_at(
+                        class="admin-input",
+                        aria_invalid="true",
+                        aria_describedby=form.issued_at.id ~ "-error"
+                    ) }}
+
+                    <div
+                        id="{{ form.issued_at.id }}-error"
+                        class="admin-form-error"
+                    >
+                        {% for error in form.issued_at.errors %}
+                            <span>{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {{ form.issued_at(
+                        class="admin-input"
+                    ) }}
+                {% endif %}
+            </div>
+
+            <div class="admin-form-actions">
+
+                {{ form.submit(class="admin-button admin-button-primary") }}
+
+                <a
+                    href="{{ url_for('admin.badges') }}"
+                    class="admin-button admin-button-secondary"
+                >
+                    Cancelar
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,38 @@
+# Entornos virtuales
+.venv/
+venv/
+env/
+
+# Variables de entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Base de datos
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# Copias de seguridad
+backups/
+*.db.gpg
+*.gpg
+
+# Caché de Python
+__pycache__/
+*.py[cod]
+
+# Archivos de editores
+.vscode/
+.idea/
+
+# Archivos temporales
+*.log
+.DS_Store
+
+# Cobertura de pruebas.
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>{% block title %}Administración{% endblock %} | Web personal</title>
+
+    <!-- Icono principal en PNG de 32x32 -->
+    <link
+        rel="icon"
+        type="image/png"
+        sizes="32x32"
+        href="{{ url_for('static', filename='img/favicons/favicon-32x32.png') }}"
+    >
+
+    <!-- Respaldo clásico .ico (navegadores antiguos) -->
+    <link
+        rel="icon"
+        href="{{ url_for('static', filename='img/favicons/favicon-32x32.ico') }}"
+        sizes="any"
+    >
+
+    <!-- Icono para dispositivos Apple (iPhone / iPad) -->
+    <link
+        rel="apple-touch-icon"
+        sizes="180x180"
+        href="{{ url_for('static', filename='img/favicons/apple-touch-icon.png') }}"
+    >
+
+    <!-- Manifest para Android -->
+    <link rel="manifest" href="{{ url_for('static', filename='img/favicons/site.webmanifest') }}">
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/admin.css') }}"
+    >
+
+    <script
+        src="{{ url_for('static', filename='js/admin.js') }}"
+        defer
+    ></script>
+</head>
+<body class="admin-body">
+
+    <a href="#admin-main" class="skip-link">
+        Saltar al contenido principal
+    </a>
+
+    <header class="admin-header">
+        <div class="admin-header-content">
+            <a href="{{ url_for('admin.dashboard') }}" class="admin-brand">
+                Administración
+            </a>
+
+            {% if current_user.is_authenticated %}
+                <div class="admin-user">
+                    <span>{{ current_user.username }}</span>
+
+                    <form method="POST" action="{{ url_for('admin.logout') }}">
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            value="{{ csrf_token() }}"
+                        >
+                        <button type="submit" class="admin-logout">
+                            Cerrar sesión
+                        </button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+    </header>
+
+    <main id="admin-main">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="admin-flashes">
+                    {% for category, message in messages %}
+
+                        {% set role = "alert" if category in ["danger", "error"] else "status" %}
+
+                        <div
+                            class="admin-alert admin-alert-{{ category }}"
+                            role="{{ role }}"
+                        >
+                            {{ message }}
+                        </div>
+
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+
+    </main>
+
+</body>
+</html>

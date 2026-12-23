@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="Web personal y portfolio de proyectos tecnológicos.">
+
+    <meta name="theme-color" content="#FAF6F0">
+
+    <title>{% block title %}Mi espacio digital{% endblock %}</title>
+
+    <!-- Icono principal en PNG de 32x32 -->
+    <link
+        rel="icon"
+        type="image/png"
+        sizes="32x32"
+        href="{{ url_for('static', filename='img/favicons/favicon-32x32.png') }}"
+    >
+
+    <!-- Respaldo clásico .ico (navegadores antiguos) -->
+    <link
+        rel="icon"
+        href="{{ url_for('static', filename='img/favicons/favicon-32x32.ico') }}"
+        sizes="any"
+    >
+
+    <!-- Icono para dispositivos Apple (iPhone / iPad) -->
+    <link
+        rel="apple-touch-icon"
+        sizes="180x180"
+        href="{{ url_for('static', filename='img/favicons/apple-touch-icon.png') }}"
+    >
+
+    <!-- Manifest para Android -->
+    <link rel="manifest" href="{{ url_for('static', filename='img/favicons/site.webmanifest') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/responsive.css') }}">
+
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</head>
+
+<body>
+
+    <a href="#main-content" class="skip-link">
+        Saltar al contenido principal
+    </a>
+
+    <!-- CABECERA Y NAVEGACIÓN -->
+    <header class="site-header">
+
+        <div class="nav-container">
+
+            <a href="{{ url_for('main.index') }}" class="brand" aria-label="Ir a inicio">
+                Mi espacio digital
+            </a>
+
+            <button
+                class="menu-toggle"
+                id="menu-toggle"
+                type="button"
+                aria-label="Abrir menú de navegación"
+                aria-expanded="false"
+                aria-controls="primary-navigation">
+
+                <span aria-hidden="true">☰</span>
+
+            </button>
+
+            <div class="nav-content" id="primary-navigation">
+
+                <nav aria-label="Navegación principal">
+                    <ul class="nav-links">
+
+                        <li>
+                            <a href="{{ url_for('main.index') }}"
+                               {% if active_page == 'home' %}class="active" aria-current="page"{% endif %}>
+                                Inicio
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="{{ url_for('main.portfolio') }}"
+                               {% if active_page == 'portfolio' %}class="active" aria-current="page"{% endif %}>
+                                Portfolio
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="{{ url_for('main.badges') }}"
+                               {% if active_page == 'badges' %}class="active" aria-current="page"{% endif %}>
+                                Insignias
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="{{ url_for('main.about') }}"
+                               {% if active_page == 'about' %}class="active" aria-current="page"{% endif %}>
+                                Sobre esta web
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="{{ url_for('main.contact') }}"
+                               {% if active_page == 'contact' %}class="active" aria-current="page"{% endif %}>
+                                Contacto
+                            </a>
+                        </li>
+
+                    </ul>
+                </nav>
+
+                <div class="nav-actions">
+
+                    <button
+                        class="theme-toggle"
+                        id="theme-toggle"
+                        type="button"
+                        aria-label="Cambiar tema visual"
+                        aria-pressed="false">
+
+                        <span id="theme-icon" aria-hidden="true">☀</span>
+                        <span id="theme-label">Modo oscuro</span>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main id="main-content">
+
+        {% block content %}{% endblock %}
+
+    </main>
+
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="site-footer">
+
+        <div class="container footer-content">
+
+            <p>
+                &copy; <span id="current-year"></span>
+                Mi espacio digital. Todos los derechos reservados.
+            </p>
+
+            <ul class="footer-links">
+
+                <li><a href="{{ url_for('main.index') }}">Inicio</a></li>
+                <li><a href="{{ url_for('main.portfolio') }}">Proyectos</a></li>
+                <li><a href="{{ url_for('main.contact') }}">Contacto</a></li>
+                <li>
+                    <a href="{{ url_for('main.privacy') }}">
+                        Política de privacidad
+                    </a>
+                </li>
+
+            </ul>
+
+        </div>
+
+    </footer>
+
+</body>
+</html>
